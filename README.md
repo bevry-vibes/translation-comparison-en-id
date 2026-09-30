@@ -1,19 +1,33 @@
 # Indonesian ⇄ English: free/local model exploration + benchmark harness
 
-A survey of **free, locally runnable** AI models for translation between Indonesian (`id`) and English (`en`), plus two hosted options for comparison: **Cloudflare Workers AI** (the deployment target) and **Kagi Translate**. A small stdlib-first harness scores the models on your machine.
+A survey of AI models for translation between Indonesian (`id`) and English
+(`en`): local Ollama models plus the hosted gateways — **OpenRouter, DeepSeek
+official, Cline (free promotions), QwenCloud, Cloudflare Workers AI** (the
+deployment target) and **Kagi Translate**. A small Deno harness scores the
+models.
 
-- 📊 **[docs/model-survey.md](docs/model-survey.md)** — the survey: candidates, licences, published quality, hardware sizing, runtimes, evaluation options and the measured results from this repo.
-- 🇮🇩 **[docs/indonesian-notes.md](docs/indonesian-notes.md)** — linguistic/pipeline checklist (register, reduplication, `-nya`, numbers, entities, do-not-translate lists).
-- 🌐 **[the results site](https://translation-comparison-en-id.bevry.workers.dev)** — the canonical rendered results: per-direction run tables (Quality | Token survival toggle), category chrF, the current model recommendation, and the verbatim prompts — served from a Cloudflare Worker; data generated at deploy time by `cd site && deno task data` from the committed results.
-- 📖 **[results/README.md](results/README.md)** — how to interpret the results (comparability rules, field dictionary) and how to replicate a run. Read it before reasoning about the numbers.
+- 📊 **[docs/model-survey.md](docs/model-survey.md)** — the survey: candidates,
+  licences, published quality, hardware sizing, runtimes, evaluation options and
+  the measured results from this repo.
+- 🇮🇩 **[docs/indonesian-notes.md](docs/indonesian-notes.md)** —
+  linguistic/pipeline checklist (register, reduplication, `-nya`, numbers,
+  entities, do-not-translate lists).
+- 🌐
+  **[the results site](https://translation-comparison-en-id.bevry.workers.dev)**
+  — the canonical rendered results: per-direction run tables (Quality | Token
+  survival toggle), category chrF, the current model recommendation, and the
+  verbatim prompts — served from a Cloudflare Worker; data generated at deploy
+  time by `cd site && deno task data` from the committed results.
+- 📖 **[results/README.md](results/README.md)** — how to interpret the results
+  (comparability rules, field dictionary) and how to replicate a run. Read it
+  before reasoning about the numbers.
 
 ## Quick start
 
 ```bash
-# 1. get models (pick what you want; all free)
+# 1. optional local models (all free)
 ollama pull translategemma:4b        # Google TranslateGemma 4B, ~3.3 GB, needs no HF account
-bash scripts/pull-models.sh hymt2    # Tencent Hy-MT2-1.8B (Apache-2.0) incl. the HF-download workaround
-bash scripts/pull-models.sh argos    # Argos Translate en<->id (tiny, CPU-only, fully offline)
+# Hy-MT2-1.8B can be registered into Ollama from a local GGUF (see docs/model-survey.md)
 
 # 2. build the test set (testset-v2: FLORES-101 devtest + Tatoeba + curated probes, 78 segments per direction)
 deno run -A eval/deno/build_testset.ts --flores 20 --tatoeba 40 --flores-enid 20 --tatoeba-enid 44 \
@@ -23,68 +37,101 @@ deno run -A eval/deno/build_testset.ts --flores 20 --tatoeba 40 --flores-enid 20
 deno run -A eval/deno/run_eval.ts --backend ollama --model translategemma:4b \
   --prompt-style translate_gemma --src id --tgt en --name translategemma-4b
 
-# 4. or run the hosted sweeps (OpenRouter + DeepSeek + QwenCloud + Cloudflare + Kagi; needs .env)
-bash scripts/run-cloud.sh all
+# 4. or run the hosted sweeps (OpenRouter + DeepSeek + Cline free legs, and QwenCloud + Cloudflare + Kagi; needs .env)
 bash scripts/run-providers.sh all both           # off-QwenCloud sweep; add `masked` for survival
+bash scripts/run-cloud.sh all
 
 # 5. rebuild the site data (site/{src,public}/data/results.json) and deploy
 cd site && deno task deploy
 ```
 
-`scripts/run-bench.sh` auto-detects which backends are available (Ollama models, Argos, transformers) and skips the rest.
+`scripts/run-bench.sh` runs whichever local Ollama models are pulled and skips
+the rest.
 
 ## What the harness does
 
-| file | purpose |
-| --- | --- |
-| `eval/build_testset.py` | builds `data/testset.jsonl` from FLORES-101 devtest (ungated mirror), Tatoeba (OPUS) and `data/curated.jsonl` |
-| `eval/build_masked_testset.py` | builds `data/masked.jsonl`: name-heavy segments with production-style masking — every name wrapped in `U+E000 + index + U+E001`, longest-form-first glossary, exactly patipeaceplace's `protectTerms` |
-| `eval/run_eval.py` | runs a backend over one direction, scores it, dumps every source/reference/hypothesis to `results/*.json` |
-| `eval/backends.py` | Ollama, OpenAI-compatible (LM Studio / llama-server / vLLM / hosted MaaS gateways), Transformers (NLLB, M2M-100, MADLAD, OPUS-MT), Argos, Cloudflare Workers AI (official SDK, NMT and chat shapes), Kagi Translate, and Qwen-MT (QwenCloud MaaS) adapters, plus the per-family prompt templates (the single source the site renders) |
-| `eval/providers.py` | the provider manifest: gateway labels, endpoints, key env vars, reasoning switches — one source for the harness, the site data and the replication recipes |
-| `eval/metrics.py` | corpus chrF / chrF++ / BLEU + per-sentence chrF; uses `sacrebleu` when installed, otherwise a stdlib fallback |
-| `eval/token_survival.py` | scores masked-set runs: did every token + index survive, was anything renumbered or left behind, and does every name round-trip after restoration; writes `results/token-survival.json` |
-| `eval/deno/run_eval.ts` | like-for-like Deno harness — kept working as the TypeScript consumer proof (smoke-verified; not used for measurement rows) |
-| `eval/memguard.py` | RAM-fit check, single-run lock and Ollama model eviction — stops a benchmark from exhausting the machine's memory |
-| `eval/build_site_data.py` | renders `results/*.json` + the survival matrix + `docs/recommendation.json` + the prompt catalogue into `site/src/data/results.json` for the results site |
-| `scripts/pull-models.sh` | model acquisition, including the HF-CDN redirect workaround for Ollama |
-| `scripts/run-bench.sh` | builds the test set, runs every available backend, regenerates the table |
-| `scripts/run-cloud.sh` | runs the hosted sweeps (Cloudflare Workers AI, Kagi Translate) in both directions, then refreshes the results-site data |
-| `scripts/run-providers.sh` | runs the off-QwenCloud provider sweep (OpenRouter + DeepSeek official, plain or `masked`) in both directions, then refreshes the results-site data |
+| file                                | purpose                                                                                                                                                                                                                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `eval/deno/build_testset.ts`        | builds `data/testset-v2.jsonl` from FLORES-101 devtest (HF datasets-server), Tatoeba (OPUS) and `data/curated.jsonl` — deterministic via the CPython-exact MT19937 port (`eval/deno/mt19937.ts`)                                                                                                       |
+| `eval/deno/build_masked_testset.ts` | builds `data/masked.jsonl`: 10 name-heavy segments per direction with production-style masking — every name wrapped in `[[index]]` bracket markers (the 2026-09-29 identity-spike scheme; the private-use-token era is archived), longest-form-first glossary, exactly patipeaceplace's `protectTerms` |
+| `eval/deno/run_eval.ts`             | the benchmark harness: runs a backend over one direction, scores it, dumps every source/reference/hypothesis to `results/*.json`; holds the one-benchmark run lock; per-request timeout with transient-failure retry                                                                                   |
+| `eval/deno/prompts.ts`              | the verbatim prompt templates — the single source the site renders                                                                                                                                                                                                                                     |
+| `eval/deno/providers.ts`            | the provider manifest: gateway labels, endpoints, key env vars, reasoning switches — one source for the harness, the site data and the replication recipes                                                                                                                                             |
+| `eval/deno/metrics.ts`              | corpus chrF / chrF++ / BLEU + per-sentence chrF — a faithful port of sacrebleu 2.x, verified like-for-like against the python-era rows                                                                                                                                                                 |
+| `eval/deno/token_survival.ts`       | scores masked-set runs: did every `[[n]]` marker survive, was anything renumbered or left behind, and does every name round-trip after restoration; writes `results/token-survival.json`                                                                                                               |
+| `eval/deno/spike_identity.ts`       | the identity spike: which mask scheme survives which provider (see `docs/identity-spike.md`)                                                                                                                                                                                                           |
+| `site/tools/build_data.ts`          | renders `results/*.json` + the survival matrix + `docs/recommendation.json` + the prompt catalogue into `site/{src,public}/data/results.json` for the results site                                                                                                                                     |
+| `scripts/run-bench.sh`              | builds the test set, runs every pulled local Ollama model, regenerates the site data                                                                                                                                                                                                                   |
+| `scripts/run-cloud.sh`              | runs the QwenCloud + Cloudflare Workers AI + Kagi Translate sweeps in both directions, then refreshes the results-site data                                                                                                                                                                            |
+| `scripts/run-providers.sh`          | runs the off-QwenCloud provider sweep (OpenRouter + DeepSeek official + Cline free legs, plain or `masked`) in both directions, then refreshes the results-site data                                                                                                                                   |
 
 Design choices worth knowing:
 
-- **stdlib-first**: the HTTP backends need only the Python standard library. You can benchmark Ollama and LM Studio models on any machine, with no torch install.
-- **prompt-style per family**: `translate_gemma` uses Google's published evaluation prompt, `hymt2` uses Tencent's instruction wording, `generic` for general LLMs, `none` for dedicated NMT, `engine` mirrors the production translator's request shape (a translation-engine system instruction plus the raw source text as the user message — the exact contract of patipeaceplace's `glmTranslate`), and `engine-preserve` adds an explicit keep-the-U+E000..U+E001 placeholder-tokens-verbatim clause for masked segments.
-- **warm-up before timing**: the first call loads the model, so it is executed before the clock starts (`--no-warmup` to disable).
-- **per-category chrF**: aggregate scores hide exactly the failures that matter (idioms, numbers, do-not-translate entities), so scores are also grouped by category.
-- **memory-guarded runs**: `eval/memguard.py` refuses to start a run that does not fit in available RAM. It allows one benchmark at a time, and it evicts the Ollama model after the run. A benchmark can no longer push the machine into swap.
+- **Deno-only**: the harness, the site pipeline and the Worker are TypeScript
+  run with Deno; npm dependencies (the Cloudflare SDK, fflate, vite, wrangler)
+  run through Deno's npm compatibility. There is no python and no node source
+  here.
+- **prompt-style per family**: `translate_gemma` uses Google's published
+  evaluation prompt, `hymt2` uses Tencent's instruction wording, `generic` for
+  general LLMs, `none` for dedicated NMT, `engine` mirrors the production
+  translator's request shape (a translation-engine system instruction plus the
+  raw source text as the user message — the exact contract of patipeaceplace's
+  `glmTranslate`), and `engine-preserve` adds an explicit
+  keep-the-`[[n]]`-markers-verbatim clause for masked segments.
+- **temperature 0, sequential per-segment**: hosted rows time one network round
+  trip per segment against already-warm models; local Ollama rows time local
+  inference, where the first segment may include model load.
+- **per-category chrF**: aggregate scores hide exactly the failures that matter
+  (idioms, numbers, do-not-translate entities), so scores are also grouped by
+  category.
+- **one benchmark at a time**: the harness takes a run lock (see below) so a
+  second sweep fails fast instead of stacking gateways and models.
 
-## Memory guards
+## Run lock
 
-Every model-loading run is wrapped by `eval/memguard.py`:
+Every run through `eval/deno/run_eval.ts` holds a single-benchmark lock
+(`/tmp/indonesian-mt-bench.lock`, override with `MTBENCH_LOCK`). A second
+concurrent run fails fast with a pointer to the running pid instead of stacking
+another model or gateway on top of one. Stale locks (dead pid or >3 h old) clear
+automatically. The hosted backends load no model on this machine, so there is no
+RAM fit check — the lock still applies.
 
-- **Run lock** — only one benchmark at a time (`/tmp/indonesian-mt-bench.lock`, override with `MTBENCH_LOCK`). A second concurrent run fails fast with a pointer to the running pid instead of stacking another multi-GB model in RAM. Stale locks (dead pid or >3 h old) clear automatically.
-- **Fit check** — before loading, the runner estimates the RAM need from parameter count and quantisation (override with `--est-gb`). It refuses to start unless `estimate + --min-free-gb` (default 2 GB) fits in `MemAvailable`. Swap is never counted as headroom. `--force` overrides at your own risk.
-- **Auto-eviction** — the Ollama model is unloaded (`keep_alive=0`) when a run finishes (`--keep-loaded` disables this), so the next backend always starts from a clean memory state.
-
-Server-side, start Ollama with `OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_NUM_PARALLEL=1` so it can never hold two models at once (these are read at server startup only). The lock does not cover `pip install torch` (≈2 GB). Do not install packages while a benchmark runs.
+Server-side, start Ollama with
+`OLLAMA_MAX_LOADED_MODELS=1 OLLAMA_NUM_PARALLEL=1` so it can never hold two
+models at once (these are read at server startup only).
 
 ## Hosted providers (Cloudflare Workers AI + Kagi Translate + Qwen-MT + off-QwenCloud gateways)
 
-The hosted backends load no model on this machine, so `memguard` skips the RAM fit check for them; the single-run lock still applies. `bash scripts/run-cloud.sh [cloudflare|kagi|qwen|qwen-chat|glm|replacement|both|all] [id-en|en-id|both]` runs each provider's sweep in both directions and refreshes the results-site data.
+The hosted backends load no model on this machine, so the single-run lock is
+their only guard.
+`bash scripts/run-cloud.sh [cloudflare|kagi|qwen|qwen-chat|glm|replacement|both|all] [id-en|en-id|both]`
+runs each provider's sweep in both directions and refreshes the results-site
+data.
 
-- `qwen` — the `qwen-mt` dedicated translation family through `translation_options`.
-- `qwen-chat` — regular QwenCloud chat models (`qwen-flash`, `qwen3.6-flash`, `qwen3.5-flash` — the console-raisable-rate-limit set) through the compatible-mode endpoint with the production `engine` prompt.
-- `glm` — the production Workers AI chat fallback (`@cf/zai-org/glm-4.7-flash`) through the same `engine` prompt.
-- `replacement` — the qwen-mt-turbo retirement sweep in one go: `qwen-mt-flash` (survivor) + `qwen-mt-turbo` (retiring baseline) + the chat set + glm.
+- `qwen` — the `qwen-mt` dedicated translation family through
+  `translation_options`.
+- `qwen-chat` — regular QwenCloud chat models (`qwen-flash`, `qwen3.6-flash`,
+  `qwen3.5-flash` — the console-raisable-rate-limit set) through the
+  compatible-mode endpoint with the production `engine` prompt.
+- `glm` — the production Workers AI chat fallback (`@cf/zai-org/glm-4.7-flash`)
+  through the same `engine` prompt.
+- `replacement` — the qwen-mt-turbo retirement sweep in one go: `qwen-mt-flash`
+  (survivor) + `qwen-mt-turbo` (retiring baseline) + the chat set + glm.
 
-`bash scripts/run-providers.sh [openrouter|deepseek|cline|all] [id-en|en-id|both] [plain|masked]` runs the off-QwenCloud sweep: twelve open-weight models (qwen3, glm-5, kimi-k2.5, gemma-4, deepseek-v4 tiers, nemotron) through OpenRouter and DeepSeek official, with gateway reasoning switches disabled where possible. `masked` runs the same models over the masked-name set with `engine-preserve` for token-survival scoring. Cline is wired but its gateway black-holes batch runs (documented in the survey); OpenCode Zen is not wired (unfunded account, dead free-tier ids as of 2026-09-29).
+`bash scripts/run-providers.sh [openrouter|deepseek|cline|all] [id-en|en-id|both] [plain|masked]`
+runs the off-QwenCloud sweep: twelve open-weight models (qwen3, glm-5,
+kimi-k2.5, gemma-4, deepseek-v4 tiers, nemotron) through OpenRouter and DeepSeek
+official, plus the four Cline free-promotion ids (zero-metered; no credits held
+on any gateway), with gateway reasoning switches disabled where possible.
+`masked` runs the same models over the masked-name set with `engine-preserve`
+for token-survival scoring. OpenCode Zen is not wired: its free tier rejects
+non-OpenCode clients outright, so nothing is servable via API (verified
+2026-09-30).
 
 Setup:
 
 ```bash
-# .env (gitignored) — never commit these   (one-time bootstrap: cd site && deno install)
+# .env (gitignored) — never commit these
 CLOUDFLARE_API_TOKEN=...        # token with Workers AI permission
 CLOUDFLARE_ACCOUNT_ID=...       # your Cloudflare account id
 KAGI_SESSION=...                # the kagi_session cookie of translate.kagi.com
@@ -92,24 +139,18 @@ KAGI_CLIENT_REPO=/path/to/kagi-translate-client   # clone of bevry-vibes/kagi-tr
 QWENCLOUD_API_KEY=...           # QwenCloud MaaS API key (maas.qwencloudapi.com)
 OPENROUTER_API_KEY=...          # openrouter.ai key (the off-QwenCloud sweep)
 DEEPSEEK_API_KEY=...            # api.deepseek.com key (the off-QwenCloud sweep)
-CLINE_API_KEY=...               # api.cline.bot key (gateway unstable for batch runs)
+CLINE_API_KEY=...               # api.cline.bot key (free-promotion ids only)
 
 # one-time bootstrap: materialise node_modules with deno (no npm, no node)
 cd site && deno install
 ```
 
-
 Direct runs:
 
 ```bash
-# Cloudflare Workers AI, Python (official `cloudflare` SDK)
+# Cloudflare Workers AI (NMT shape, official `cloudflare` SDK through Deno's npm compat)
 deno run -A eval/deno/run_eval.ts --backend cloudflare --model '@cf/meta/m2m100-1.2b' \
   --prompt-style none --src id --tgt en --name cf-m2m100-1.2b
-
-# Cloudflare Workers AI, Deno (npm `cloudflare` SDK) — the TypeScript consumer proof;
-# the TypeScript consumer proof: smoke-verified, not used for measurement rows
-deno run --allow-net --allow-env --allow-read --allow-write --allow-run \
-  eval/deno/run_eval.ts --model '@cf/meta/m2m100-1.2b' --src id --tgt en --name cf-m2m100-1.2b-deno
 
 # Kagi Translate through bevry-vibes/kagi-translate-client (uv runtime; deno available via --kagi-runtime deno)
 deno run -A eval/deno/run_eval.ts --backend kagi --kagi-runtime python \
@@ -144,31 +185,58 @@ deno run -A eval/deno/run_eval.ts --backend openai --model qwen/qwen3-235b-a22b-
 
 ## The results site
 
-`site/` is a Vite + React + shadcn/ui single-pager served by a Cloudflare Worker with
-static assets. Rebuild and redeploy:
+`site/` is a Vite + React + shadcn/ui single-pager served by a Cloudflare Worker
+with static assets. Rebuild and redeploy:
 
 ```bash
 cd site && deno task deploy   # deno task data -> vite build -> wrangler deploy
 ```
 
-Live at **https://translation-comparison-en-id.bevry.workers.dev** (Workers with static
-assets + a small JSON API: `/index.json`, `/runs/<label>.json`, `/survival/<dir>.json`,
-`/llms.txt` — for agents; see `site/worker/index.ts`).
+Live at **https://translation-comparison-en-id.bevry.workers.dev** (Workers with
+static assets + a small JSON API: `/index.json`, `/runs/<label>.json`,
+`/survival/<dir>.json`, `/llms.txt` — for agents; see `site/worker/index.ts`).
 
 Notes:
 
-- **Workers AI sweep** lists every model Cloudflare tags "Translation" that serves Indonesian — currently only `@cf/meta/m2m100-1.2b`. `@cf/ai4bharat/indictrans2-en-indic-1B` is also tagged Translation but covers English and the 22 Indic languages; for Indonesian it silently returns Hindi, so it is excluded (see the survey for details).
-- **Qwen sweep** drives the `qwen-mt` text-translation family (`qwen-mt-plus/-turbo/-flash/-lite`) through the OpenAI-compatible endpoint with `translation_options`. The LiveTranslate models on the same host are realtime and audio-input-only — the offline sibling `qwen3.8-livetranslate-flash` does not exist on the API — so they cannot join a text benchmark (details in the survey). The **qwen-chat sweep** drives regular QwenCloud chat models through the same endpoint's compatible mode with the production `engine` prompt; the chat ids accept console rate-limit raises where the `qwen-mt` family does not.
-- **Cost**: Workers AI bills in neurons; the free tier grants 10,000/day. One 78-segment m2m100 run costs well under 1,000 neurons. Kagi Translate usage draws on your Kagi account's translate allowance (check `kagi-translate credits`). Qwen-MT bills per token on your QwenCloud account; a full sweep costs cents.
-- **Latency semantics**: hosted rows time one network round trip per sentence against already-warm models, so compare their `s/segment` against local rows accordingly.
-- **AI Gateway vs Workers AI**: Workers AI is the inference platform; AI Gateway is an optional proxy in front of any provider that adds analytics, caching, rate limiting and fallbacks. Direct Workers AI calls need no gateway.
+- **Workers AI sweep** lists every model Cloudflare tags "Translation" that
+  serves Indonesian — currently only `@cf/meta/m2m100-1.2b`.
+  `@cf/ai4bharat/indictrans2-en-indic-1B` is also tagged Translation but covers
+  English and the 22 Indic languages; for Indonesian it silently returns Hindi,
+  so it is excluded (see the survey for details).
+- **Qwen sweep** drives the `qwen-mt` text-translation family
+  (`qwen-mt-plus/-turbo/-flash/-lite`) through the OpenAI-compatible endpoint
+  with `translation_options`. The LiveTranslate models on the same host are
+  realtime and audio-input-only — the offline sibling
+  `qwen3.8-livetranslate-flash` does not exist on the API — so they cannot join
+  a text benchmark (details in the survey). The **qwen-chat sweep** drives
+  regular QwenCloud chat models through the same endpoint's compatible mode with
+  the production `engine` prompt; the chat ids accept console rate-limit raises
+  where the `qwen-mt` family does not.
+- **Cost**: Workers AI bills in neurons; the free tier grants 10,000/day. One
+  78-segment m2m100 run costs well under 1,000 neurons. Kagi Translate usage
+  draws on your Kagi account's translate allowance (check
+  `kagi-translate credits`). Qwen-MT bills per token on your QwenCloud account;
+  a full sweep costs cents.
+- **Latency semantics**: hosted rows time one network round trip per sentence
+  against already-warm models, so compare their `s/segment` against local rows
+  accordingly.
+- **AI Gateway vs Workers AI**: Workers AI is the inference platform; AI Gateway
+  is an optional proxy in front of any provider that adds analytics, caching,
+  rate limiting and fallbacks. Direct Workers AI calls need no gateway.
 
 ## Requirements
 
-- [Deno](https://deno.com) — the only runtime: the harness, the site pipeline and the deploy tasks are TypeScript run with Deno (npm tooling runs through Deno's npm compatibility; there is no python and no node source here).
-- `ollama` for the local LLM backends; `argostranslate` for the Argos backend; `torch` + `transformers` only if you want the classic local NMT backends.
-- Hosted: a Cloudflare API token with Workers AI permission plus your account id, and a local clone of [bevry-vibes/kagi-translate-client](https://github.com/bevry-vibes/kagi-translate-client) with a Kagi session cookie — all through the gitignored `.env`.
-- The curated set in `data/curated.jsonl` has hand-written references. Treat them as a starting point for your own review, not as gold standard. Replace them with references from your domain before you make decisions.
+- [Deno](https://deno.com) — the only runtime: the harness, the site pipeline
+  and the deploy tasks are TypeScript run with Deno (npm tooling runs through
+  Deno's npm compatibility; there is no python and no node source here).
+- `ollama` only if you want the local LLM backends.
+- Hosted: the provider keys in the gitignored `.env` (Cloudflare, Kagi + a local
+  clone of
+  [bevry-vibes/kagi-translate-client](https://github.com/bevry-vibes/kagi-translate-client),
+  QwenCloud, OpenRouter, DeepSeek, Cline).
+- The curated set in `data/curated.jsonl` has hand-written references. Treat
+  them as a starting point for your own review, not as gold standard. Replace
+  them with references from your domain before you make decisions.
 
 <!-- LICENSE/ -->
 

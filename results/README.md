@@ -70,7 +70,7 @@ primary provider).
 One command per family; all need `.env` (gitignored) with the provider keys:
 
 ```bash
-# the off-QwenCloud sweep (OpenRouter + DeepSeek official; 11 models, both directions)
+# the off-QwenCloud sweep (OpenRouter + DeepSeek official + Cline free legs; 12 models, both directions)
 bash scripts/run-providers.sh all both            # add `masked` for the survival set
 
 # QwenCloud legs (raisable chat set, glm fallback) + Cloudflare + Kagi
@@ -112,8 +112,9 @@ Gotchas the hard way:
   `engine-preserve` = `engine` + an explicit keep-the-`[[n]]`-markers-verbatim
   clause (required for masked segments); `none` = raw text for dedicated NMT (qwen-mt family
   via `translation_options`); `translate_gemma`/`hymt2`/`generic` = per-family templates.
-- **temperature 0, sequential per-segment, warmup before timing** — the harness does this; keep
-  it if you bypass the harness.
+- **temperature 0, sequential per-segment** — the harness does this; hosted rows are timed as
+one network round trip against already-warm models, and local Ollama rows may include the
+model load in the first segment. Keep it if you bypass the harness.
 - **One benchmark at a time** (the harness's run lock) and never commit `data/*.zip`.
 - **Metrics are the bundled local formulas** (`eval/deno/metrics.ts`), the same formulas
   sacrebleu implements — verified like-for-like when the client-parity rows were measured;
