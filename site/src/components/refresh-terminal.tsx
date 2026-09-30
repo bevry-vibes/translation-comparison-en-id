@@ -1,19 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useEffect, useRef, useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 const FONT_SIZE = 13;
 const FONT_FAMILY = "'DejaVu Sans Mono', ui-monospace, monospace";
 
 /** ANSI colours (Ghostty zinc theme — matches command-centre's terminals) */
-const DIM = '\x1b[90m';
-const GREEN = '\x1b[32m';
-const YELLOW = '\x1b[33m';
-const RED = '\x1b[31m';
-const RESET = '\x1b[0m';
+const DIM = "\x1b[90m";
+const GREEN = "\x1b[32m";
+const YELLOW = "\x1b[33m";
+const RED = "\x1b[31m";
+const RESET = "\x1b[0m";
 
 interface RefreshStatus {
   task: string;
-  status: 'running' | 'complete' | 'failed';
+  status: "running" | "complete" | "failed";
   started_at: string;
   updated_at: string;
   started_at_ms?: number;
@@ -32,15 +38,15 @@ interface RefreshStatus {
 export function RefreshTerminal() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
-  const lastWritten = useRef<string>('');
+  const lastWritten = useRef<string>("");
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
     let closed = false;
-    let term: import('ghostty-web').Terminal | null = null;
-    let fitAddon: import('ghostty-web').FitAddon | null = null;
+    let term: import("ghostty-web").Terminal | null = null;
+    let fitAddon: import("ghostty-web").FitAddon | null = null;
     let poll: ReturnType<typeof setInterval> | null = null;
     let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     let resizeObserver: ResizeObserver | null = null;
@@ -55,23 +61,38 @@ export function RefreshTerminal() {
       const bar = (done: number, total: number) => {
         const width = 24;
         const filled = total > 0 ? Math.round((done / total) * width) : 0;
-        return `${'█'.repeat(filled)}${'░'.repeat(Math.max(0, width - filled))}`;
+        return `${"█".repeat(filled)}${
+          "░".repeat(Math.max(0, width - filled))
+        }`;
       };
       const eta = (done: number, total: number) => {
-        if (status.status !== 'running' || done === 0 || done >= total) return null;
+        if (status.status !== "running" || done === 0 || done >= total) {
+          return null;
+        }
         const perLeg = (updatedMs - startedMs) / done;
         const remainingMs = (total - done) * perLeg;
         const minutes = Math.round(remainingMs / 60000);
-        const completionClock = new Date(Date.now() + remainingMs).toLocaleTimeString();
+        const completionClock = new Date(Date.now() + remainingMs)
+          .toLocaleTimeString();
         return `ETA ~${minutes}m · completes ~${completionClock}`;
       };
-      const icon = status.status === 'complete' ? '✓' : status.status === 'failed' ? '✗' : '»';
-      const colour = status.status === 'complete' ? GREEN : status.status === 'failed' ? RED : YELLOW;
+      const icon = status.status === "complete"
+        ? "✓"
+        : status.status === "failed"
+        ? "✗"
+        : "»";
+      const colour = status.status === "complete"
+        ? GREEN
+        : status.status === "failed"
+        ? RED
+        : YELLOW;
       // dedupe on substance: the ETA completion clock shifts every poll and
       // must not spam the terminal — only genuine progress writes a line
-      const dedupeKey = `${status.status}|${status.done}|${status.total}|${status.current ?? ''}`;
+      const dedupeKey = `${status.status}|${status.done}|${status.total}|${
+        status.current ?? ""
+      }`;
       if (dedupeKey === lastWritten.current) return;
-      const first = lastWritten.current === '';
+      const first = lastWritten.current === "";
       lastWritten.current = dedupeKey;
       if (first) {
         write(
@@ -81,27 +102,34 @@ export function RefreshTerminal() {
       }
       write(
         `${DIM}[${stamp}]${RESET} ${colour}${icon}${RESET} ` +
-          `${status.task}: ${status.done}/${status.total} ${bar(status.done, status.total)} ` +
+          `${status.task}: ${status.done}/${status.total} ${
+            bar(status.done, status.total)
+          } ` +
           `${Math.round((status.done / Math.max(status.total, 1)) * 100)}%` +
-          (status.current ? ` — ${status.current}` : '') +
-          (eta(status.done, status.total) ? ` · ${YELLOW}${eta(status.done, status.total)}${RESET}` : '') +
-          (status.note ? `\n  ${DIM}${status.note}${RESET}` : '') +
-          '\r\n',
+          (status.current ? ` — ${status.current}` : "") +
+          (eta(status.done, status.total)
+            ? ` · ${YELLOW}${eta(status.done, status.total)}${RESET}`
+            : "") +
+          (status.note ? `\n  ${DIM}${status.note}${RESET}` : "") +
+          "\r\n",
       );
     };
 
     const pollOnce = async () => {
       try {
-        const response = await fetch('/data/refresh-status.json', { cache: 'no-store' });
+        const response = await fetch("/data/refresh-status.json", {
+          cache: "no-store",
+        });
         if (response.status === 404) {
           render({
-            task: 'no refresh recorded yet',
-            status: 'complete',
-            started_at: '',
+            task: "no refresh recorded yet",
+            status: "complete",
+            started_at: "",
             updated_at: new Date().toISOString(),
             done: 0,
             total: 0,
-            note: 'sweep scripts write public/data/refresh-status.json via scripts/lib.sh progress_emit',
+            note:
+              "sweep scripts write public/data/refresh-status.json via scripts/lib.sh progress_emit",
           });
           if (poll) clearInterval(poll); // nothing will ever appear for a static deploy
           return;
@@ -113,7 +141,7 @@ export function RefreshTerminal() {
     };
 
     const setup = async () => {
-      const ghostty = await import('ghostty-web');
+      const ghostty = await import("ghostty-web");
       await ghostty.init();
       try {
         await Promise.all([
@@ -129,11 +157,11 @@ export function RefreshTerminal() {
         fontFamily: FONT_FAMILY,
         scrollback: 1000,
         theme: {
-          background: '#09090b',
-          foreground: '#fafafa',
-          cursor: '#a1a1aa',
-          selectionBackground: '#2653a8',
-          selectionForeground: '#f4f4f5',
+          background: "#09090b",
+          foreground: "#fafafa",
+          cursor: "#a1a1aa",
+          selectionBackground: "#2653a8",
+          selectionForeground: "#f4f4f5",
         },
       });
       terminal.open(container);
@@ -153,7 +181,7 @@ export function RefreshTerminal() {
     resizeObserver = new ResizeObserver(() => scheduleFit());
     resizeObserver.observe(container);
 
-    setup().catch((e) => console.error('ghostty terminal failed to start', e));
+    setup().catch((e) => console.error("ghostty terminal failed to start", e));
 
     return () => {
       closed = true;
@@ -171,8 +199,8 @@ export function RefreshTerminal() {
       <CardHeader>
         <CardTitle className="text-base">Refresh monitor</CardTitle>
         <CardDescription>
-          Live progress of the measurement sweeps — written by the sweep scripts, rendered in a
-          ghostty-web terminal.
+          Live progress of the measurement sweeps — written by the sweep
+          scripts, rendered in a ghostty-web terminal.
         </CardDescription>
       </CardHeader>
       <CardContent>

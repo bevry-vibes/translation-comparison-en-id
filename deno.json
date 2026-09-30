@@ -1,0 +1,15 @@
+{
+  "lint": {
+    "rules": {
+      // the harness scripts pin their npm dependencies inline on purpose:
+      // eval/deno/*.ts stay self-contained (npm:cloudflare, npm:fflate)
+      "exclude": ["no-import-prefix"]
+    }
+  },
+  "fmt": {
+    "exclude": [
+      "results",
+      ".plans"
+    ]
+  }
+}

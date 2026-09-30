@@ -62,7 +62,8 @@ export const CANONICAL_MODELS: CanonicalModel[] = [
       {
         provider: "QwenCloud",
         model_id: "qwen3-235b-a22b-instruct-2507",
-        note: "first-party serving (instruct-2507 is the same model); price not verified",
+        note:
+          "first-party serving (instruct-2507 is the same model); price not verified",
       },
     ],
   },
@@ -84,7 +85,8 @@ export const CANONICAL_MODELS: CanonicalModel[] = [
       {
         provider: "QwenCloud",
         model_id: "qwen3.5-397b-a17b",
-        note: "first-party serving; thinks by default (reasoning_content separated); price not verified",
+        note:
+          "first-party serving; thinks by default (reasoning_content separated); price not verified",
       },
     ],
   },
@@ -149,7 +151,12 @@ export const CANONICAL_MODELS: CanonicalModel[] = [
       {
         provider: "DeepSeek (official API)",
         model_id: "deepseek-flash",
-        cost: { input: 0.15, output: 0.6, unit: "M tokens", source: MODELS_DEV },
+        cost: {
+          input: 0.15,
+          output: 0.6,
+          unit: "M tokens",
+          source: MODELS_DEV,
+        },
         note: "first-party serving",
       },
       {
@@ -166,7 +173,12 @@ export const CANONICAL_MODELS: CanonicalModel[] = [
       {
         provider: "Cloudflare Workers AI",
         model_id: "@cf/deepseek-ai/deepseek-v4-flash-0731",
-        cost: { input: 0.44, output: 1.32, unit: "M tokens", source: CLOUDFLARE },
+        cost: {
+          input: 0.44,
+          output: 1.32,
+          unit: "M tokens",
+          source: CLOUDFLARE,
+        },
         note: "2026-07-31 snapshot",
       },
     ],
@@ -179,13 +191,23 @@ export const CANONICAL_MODELS: CanonicalModel[] = [
       {
         provider: "DeepSeek (official API)",
         model_id: "deepseek-v4-pro",
-        cost: { input: 0.435, output: 0.87, unit: "M tokens", source: MODELS_DEV },
+        cost: {
+          input: 0.435,
+          output: 0.87,
+          unit: "M tokens",
+          source: MODELS_DEV,
+        },
         note: "first-party serving",
       },
       {
         provider: "Cloudflare Workers AI",
         model_id: "@cf/deepseek-ai/deepseek-v4-pro-0813",
-        cost: { input: 1.32, output: 3.96, unit: "M tokens", source: CLOUDFLARE },
+        cost: {
+          input: 1.32,
+          output: 3.96,
+          unit: "M tokens",
+          source: CLOUDFLARE,
+        },
         note: "2026-08-13 snapshot",
       },
     ],
@@ -198,13 +220,23 @@ export const CANONICAL_MODELS: CanonicalModel[] = [
       {
         provider: "Cloudflare Workers AI",
         model_id: "@cf/zai-org/glm-5.3-flash",
-        cost: { input: 0.15, output: 0.5, unit: "M tokens", source: CLOUDFLARE },
+        cost: {
+          input: 0.15,
+          output: 0.5,
+          unit: "M tokens",
+          source: CLOUDFLARE,
+        },
         note: "reasoning always on at this host",
       },
       {
         provider: "OpenRouter",
         model_id: "z-ai/glm-5.3-flash",
-        cost: { input: 0.15, output: 0.5, unit: "M tokens", source: MODELS_DEV },
+        cost: {
+          input: 0.15,
+          output: 0.5,
+          unit: "M tokens",
+          source: MODELS_DEV,
+        },
         note: "reasoning mandated by the endpoint",
       },
     ],

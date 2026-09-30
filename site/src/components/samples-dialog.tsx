@@ -1,15 +1,15 @@
-import { Badge } from '@/components/ui/badge'
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import { Separator } from '@/components/ui/separator'
-import { CopyButton } from '@/components/guidance-sections'
-import { formatDateTime, heatText, renderTokens } from '@/lib/data'
-import type { RunRow, Sample } from '@/types'
+} from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import { CopyButton } from "@/components/guidance-sections";
+import { formatDateTime, heatText, renderTokens } from "@/lib/data";
+import type { RunRow, Sample } from "@/types";
 
 function SampleBlock({ sample }: { sample: Sample }) {
   return (
@@ -18,7 +18,10 @@ function SampleBlock({ sample }: { sample: Sample }) {
         <Badge variant="outline" className="text-xs">
           {sample.category}
         </Badge>
-        <span className="ml-auto font-mono text-xs tabular-nums" style={{ color: heatText(sample.chrf) }}>
+        <span
+          className="ml-auto font-mono text-xs tabular-nums"
+          style={{ color: heatText(sample.chrf) }}
+        >
           chrF {sample.chrf.toFixed(2)}
         </span>
       </div>
@@ -33,7 +36,9 @@ function SampleBlock({ sample }: { sample: Sample }) {
           <dt className="pt-px text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
             Reference
           </dt>
-          <dd className="text-foreground/90">{renderTokens(sample.reference)}</dd>
+          <dd className="text-foreground/90">
+            {renderTokens(sample.reference)}
+          </dd>
         </div>
         <div className="grid grid-cols-[5.5rem_1fr] gap-2">
           <dt className="pt-px text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
@@ -43,21 +48,27 @@ function SampleBlock({ sample }: { sample: Sample }) {
         </div>
       </dl>
     </div>
-  )
+  );
 }
 
 function CategoryBars({ categories }: { categories: Record<string, number> }) {
-  const entries = Object.entries(categories).sort(([, a], [, b]) => a - b)
-  if (entries.length === 0) return null
+  const entries = Object.entries(categories).sort(([, a], [, b]) => a - b);
+  if (entries.length === 0) return null;
   return (
     <section>
       <h3 className="mb-2 text-sm font-semibold">
-        Category chrF <span className="font-normal text-muted-foreground">— weakest categories first</span>
+        Category chrF{" "}
+        <span className="font-normal text-muted-foreground">
+          — weakest categories first
+        </span>
       </h3>
       <div className="grid gap-x-8 gap-y-1.5 md:grid-cols-2">
         {entries.map(([category, value]) => (
           <div key={category} className="flex items-center gap-3">
-            <span className="w-32 shrink-0 truncate font-mono text-xs text-foreground/80" title={category}>
+            <span
+              className="w-32 shrink-0 truncate font-mono text-xs text-foreground/80"
+              title={category}
+            >
               {category}
             </span>
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
@@ -76,16 +87,18 @@ function CategoryBars({ categories }: { categories: Record<string, number> }) {
         ))}
       </div>
     </section>
-  )
+  );
 }
 
 function Replicate({ run }: { run: RunRow }) {
-  const r = run.replication
+  const r = run.replication;
   return (
     <section>
       <h3 className="mb-2 text-sm font-semibold">
-        Replicate this run{' '}
-        <span className="font-normal text-muted-foreground">— exact prompt, gateway flags included</span>
+        Replicate this run{" "}
+        <span className="font-normal text-muted-foreground">
+          — exact prompt, gateway flags included
+        </span>
       </h3>
       <div className="space-y-1.5">
         <div className="flex items-start justify-between gap-2">
@@ -128,16 +141,18 @@ function Replicate({ run }: { run: RunRow }) {
         ))}
       </div>
     </section>
-  )
+  );
 }
 
 function Meta({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{label}</dt>
+      <dt className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+        {label}
+      </dt>
       <dd className="font-mono text-xs">{value}</dd>
     </div>
-  )
+  );
 }
 
 export function SamplesDialog({
@@ -145,15 +160,15 @@ export function SamplesDialog({
   open,
   onOpenChange,
 }: {
-  run: RunRow | null
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  run: RunRow | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
-  if (!run) return null
-  const ranked = [...run.samples].sort((a, b) => b.chrf - a.chrf)
-  const best = ranked.slice(0, 5)
-  const worst = ranked.slice(-5).reverse()
-  const split = run.samples_capped && run.samples.length >= 10
+  if (!run) return null;
+  const ranked = [...run.samples].sort((a, b) => b.chrf - a.chrf);
+  const best = ranked.slice(0, 5);
+  const worst = ranked.slice(-5).reverse();
+  const split = run.samples_capped && run.samples.length >= 10;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -163,8 +178,8 @@ export function SamplesDialog({
             {run.canonical?.name ?? run.model}
           </DialogTitle>
           <DialogDescription>
-            {run.model} at {run.provider} — {run.label}.json. Click outside or press escape to
-            close.
+            {run.model} at {run.provider} —{" "}
+            {run.label}.json. Click outside or press escape to close.
           </DialogDescription>
         </DialogHeader>
 
@@ -172,11 +187,20 @@ export function SamplesDialog({
           <Meta label="Provider" value={run.provider} />
           <Meta label="Prompt style" value={run.prompt_style} />
           <Meta label="Pairs" value={String(run.pairs)} />
-          <Meta label="chrF / ++ / BLEU" value={`${run.metrics.chrf} / ${run.metrics.chrfpp} / ${run.metrics.bleu}`} />
+          <Meta
+            label="chrF / ++ / BLEU"
+            value={`${run.metrics.chrf} / ${run.metrics.chrfpp} / ${run.metrics.bleu}`}
+          />
           <Meta label="Metric backend" value={run.metric_backend} />
-          <Meta label="Exact match" value={`${run.exact_match_rate ?? '—'}%`} />
-          <Meta label="s/sentence" value={run.seconds_per_sentence?.toFixed(3) ?? '—'} />
-          <Meta label="Timestamp" value={run.timestamp ? formatDateTime(run.timestamp) : '—'} />
+          <Meta label="Exact match" value={`${run.exact_match_rate ?? "—"}%`} />
+          <Meta
+            label="s/sentence"
+            value={run.seconds_per_sentence?.toFixed(3) ?? "—"}
+          />
+          <Meta
+            label="Timestamp"
+            value={run.timestamp ? formatDateTime(run.timestamp) : "—"}
+          />
         </dl>
 
         <Separator />
@@ -189,42 +213,44 @@ export function SamplesDialog({
 
         <Separator />
 
-        {split ? (
-          <div className="space-y-5">
-            <section>
-              <h3 className="mb-2 text-sm font-semibold text-emerald-500 dark:text-emerald-400">
-                Best 5 samples (highest per-sentence chrF)
-              </h3>
-              <div className="space-y-3">
-                {best.map((sample) => (
-                  <SampleBlock key={sample.id} sample={sample} />
-                ))}
-              </div>
-            </section>
-            <section>
-              <h3 className="mb-2 text-sm font-semibold text-red-500 dark:text-red-400">
-                Worst 5 samples (lowest per-sentence chrF)
-              </h3>
-              <div className="space-y-3">
-                {worst.map((sample) => (
-                  <SampleBlock key={sample.id} sample={sample} />
-                ))}
-              </div>
-            </section>
-          </div>
-        ) : (
-          <section>
-            <h3 className="mb-2 text-sm font-semibold">
-              All {run.samples.length} samples (sorted by per-sentence chrF)
-            </h3>
-            <div className="space-y-3">
-              {ranked.map((sample) => (
-                <SampleBlock key={sample.id} sample={sample} />
-              ))}
+        {split
+          ? (
+            <div className="space-y-5">
+              <section>
+                <h3 className="mb-2 text-sm font-semibold text-emerald-500 dark:text-emerald-400">
+                  Best 5 samples (highest per-sentence chrF)
+                </h3>
+                <div className="space-y-3">
+                  {best.map((sample) => (
+                    <SampleBlock key={sample.id} sample={sample} />
+                  ))}
+                </div>
+              </section>
+              <section>
+                <h3 className="mb-2 text-sm font-semibold text-red-500 dark:text-red-400">
+                  Worst 5 samples (lowest per-sentence chrF)
+                </h3>
+                <div className="space-y-3">
+                  {worst.map((sample) => (
+                    <SampleBlock key={sample.id} sample={sample} />
+                  ))}
+                </div>
+              </section>
             </div>
-          </section>
-        )}
+          )
+          : (
+            <section>
+              <h3 className="mb-2 text-sm font-semibold">
+                All {run.samples.length} samples (sorted by per-sentence chrF)
+              </h3>
+              <div className="space-y-3">
+                {ranked.map((sample) => (
+                  <SampleBlock key={sample.id} sample={sample} />
+                ))}
+              </div>
+            </section>
+          )}
       </DialogContent>
     </Dialog>
-  )
+  );
 }
