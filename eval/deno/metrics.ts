@@ -5,7 +5,7 @@
  * python harness was removed.
  */
 
-const PUNCTS = new Set('!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~');
+const PUNCTS = new Set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~");
 const EPS = 1e-16;
 
 // ---------------------------------------------------------------------------
@@ -38,7 +38,11 @@ export function tokenize13a(line: string): string {
 // ---------------------------------------------------------------------------
 // n-gram counting (sacrebleu helpers.py)
 
-function charNgrams(line: string, maxOrder: number, includeWhitespace: boolean): Map<string, number>[] {
+function charNgrams(
+  line: string,
+  maxOrder: number,
+  includeWhitespace: boolean,
+): Map<string, number>[] {
   // extract_all_char_ngrams: whitespace stripped from the whole line unless included; no padding
   const text = includeWhitespace ? line : line.split(/\s+/).join("");
   const counters: Map<string, number>[] = [];
@@ -91,7 +95,10 @@ function sumCounts(counts: Map<string, number>): number {
   return total;
 }
 
-function matchStatistics(hypNgrams: Map<string, number>, refNgrams: Map<string, number>): [number, number, number] {
+function matchStatistics(
+  hypNgrams: Map<string, number>,
+  refNgrams: Map<string, number>,
+): [number, number, number] {
   let hypCount = 0;
   let matchCount = 0;
   for (const [gram, count] of hypNgrams) {
@@ -110,7 +117,11 @@ function chrfFScore(stats: number[], order: number, beta: number): number {
   let avgPrec = 0;
   let avgRec = 0;
   for (let i = 0; i < order; i++) {
-    const [nHyp, nRef, nMatch] = [stats[3 * i], stats[3 * i + 1], stats[3 * i + 2]];
+    const [nHyp, nRef, nMatch] = [
+      stats[3 * i],
+      stats[3 * i + 1],
+      stats[3 * i + 2],
+    ];
     const prec = nHyp > 0 ? nMatch / nHyp : EPS;
     const rec = nRef > 0 ? nMatch / nRef : EPS;
     const denom = factor * prec + rec;
@@ -130,7 +141,12 @@ function chrfFScore(stats: number[], order: number, beta: number): number {
   return 100 * score;
 }
 
-function chrfStatistics(hypotheses: string[], references: string[], charOrder: number, wordOrder: number): number[] {
+function chrfStatistics(
+  hypotheses: string[],
+  references: string[],
+  charOrder: number,
+  wordOrder: number,
+): number[] {
   const order = charOrder + wordOrder;
   const stats = new Array<number>(3 * order).fill(0);
   for (let i = 0; i < hypotheses.length; i++) {
@@ -141,8 +157,14 @@ function chrfStatistics(hypotheses: string[], references: string[], charOrder: n
     let hypWord: Map<string, number>[] = [];
     let refWord: Map<string, number>[] = [];
     if (wordOrder > 0) {
-      hypWord = Array.from({ length: wordOrder }, (_, n) => wordNgrams(removePunctuation(hyp), n + 1));
-      refWord = Array.from({ length: wordOrder }, (_, n) => wordNgrams(removePunctuation(ref), n + 1));
+      hypWord = Array.from(
+        { length: wordOrder },
+        (_, n) => wordNgrams(removePunctuation(hyp), n + 1),
+      );
+      refWord = Array.from(
+        { length: wordOrder },
+        (_, n) => wordNgrams(removePunctuation(ref), n + 1),
+      );
     }
     const allHyp = [...hypChar, ...hypWord];
     const allRef = [...refChar, ...refWord];
@@ -156,7 +178,13 @@ function chrfStatistics(hypotheses: string[], references: string[], charOrder: n
   return stats;
 }
 
-export function chrf(hypotheses: string[], references: string[], charOrder = 6, wordOrder = 0, beta = 2): number {
+export function chrf(
+  hypotheses: string[],
+  references: string[],
+  charOrder = 6,
+  wordOrder = 0,
+  beta = 2,
+): number {
   const stats = chrfStatistics(hypotheses, references, charOrder, wordOrder);
   return Math.round(chrfFScore(stats, charOrder + wordOrder, beta) * 100) / 100;
 }
@@ -170,14 +198,20 @@ function myLog(num: number): number {
   return Math.log(num);
 }
 
-export function bleu(hypotheses: string[], references: string[], maxNgramOrder = 4): number {
+export function bleu(
+  hypotheses: string[],
+  references: string[],
+  maxNgramOrder = 4,
+): number {
   const correct = new Array<number>(maxNgramOrder).fill(0);
   const total = new Array<number>(maxNgramOrder).fill(0);
   let sysLen = 0;
   let refLen = 0;
   for (let i = 0; i < hypotheses.length; i++) {
-    const h = tokenize13a(hypotheses[i].replace(/\s+$/, "")).split(/\s+/).filter((t) => t);
-    const r = tokenize13a(references[i].replace(/\s+$/, "")).split(/\s+/).filter((t) => t);
+    const h = tokenize13a(hypotheses[i].replace(/\s+$/, "")).split(/\s+/)
+      .filter((t) => t);
+    const r = tokenize13a(references[i].replace(/\s+$/, "")).split(/\s+/)
+      .filter((t) => t);
     sysLen += h.length;
     refLen += r.length;
     for (let n = 1; n <= maxNgramOrder; n++) {
@@ -207,7 +241,11 @@ export function bleu(hypotheses: string[], references: string[], maxNgramOrder =
       precisions[n - 1] = (100.0 * correct[n - 1]) / total[n - 1];
     }
   }
-  const score = bp * Math.exp(precisions.slice(0, effOrder).reduce((acc, p) => acc + myLog(p), 0) / effOrder);
+  const score = bp *
+    Math.exp(
+      precisions.slice(0, effOrder).reduce((acc, p) => acc + myLog(p), 0) /
+        effOrder,
+    );
   return Math.round(score * 100) / 100;
 }
 
@@ -222,12 +260,19 @@ export function scoreAll(
   };
 }
 
-export function perSentenceChrf(hypotheses: string[], references: string[]): number[] {
+export function perSentenceChrf(
+  hypotheses: string[],
+  references: string[],
+): number[] {
   return hypotheses.map((h, i) => chrf([h], [references[i]]));
 }
 
-export function exactMatchRate(hypotheses: string[], references: string[]): number {
+export function exactMatchRate(
+  hypotheses: string[],
+  references: string[],
+): number {
   if (hypotheses.length === 0) return 0;
-  const hits = hypotheses.filter((h, i) => h.trim() === references[i].trim()).length;
+  const hits =
+    hypotheses.filter((h, i) => h.trim() === references[i].trim()).length;
   return Math.round((100 * hits) / hypotheses.length * 100) / 100;
 }

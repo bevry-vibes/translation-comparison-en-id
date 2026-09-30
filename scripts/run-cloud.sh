@@ -13,7 +13,7 @@
 # chat models through the production `engine` prompt (raisable rate limits,
 # unlike the qwen-mt family). The glm sweep drives the production Workers AI
 # fallback (glm-4.7-flash) through the same `engine` prompt.
-# Runs are sequential and the memguard run lock enforces one benchmark at a time.
+# Runs are sequential and the harness's run lock enforces one benchmark at a time.
 
 set -euo pipefail
 
@@ -33,8 +33,6 @@ REPLACEMENT_CHAT_MODELS=("${QWEN_CHAT_MODELS[@]}")     # the raisable-rate-limit
 run_cf() { # $1 src, $2 tgt
   deno run -A eval/deno/run_eval.ts --backend cloudflare --model '@cf/meta/m2m100-1.2b' \
     --prompt-style none --src "$1" --tgt "$2" --name cf-m2m100-1.2b
-  # the Deno client (eval/deno/run_eval.ts) is a kept-working TS consumer proof,
-  # smoke-verified separately — not part of the measurement sweeps
 }
 
 run_kagi() { # $1 src, $2 tgt

@@ -122,9 +122,9 @@ const SCHEMES: Scheme[] = [
   },
   {
     id: "real",
-    // no masking: the actual name stays inline (indices still expected back? no
-    // markers exist; survival is judged on the names themselves)
-    token: (n) => "",
+    // no masking: the actual name stays inline (no markers exist; survival is
+    // judged on the names themselves)
+    token: () => "",
     marker: /imdi-impossible/g,
     clause:
       "Person and organisation names are identity and must appear in the translation exactly as written in the source: never translate, transliterate, shorten, expand, or omit any name.",
@@ -226,7 +226,7 @@ async function translate(
   // Text Generation, 20/min for paid-plan models). Honour 429 + Retry-After
   // with dedicated waits instead of burning a caller attempt on them.
   let response: Response;
-  for (let rateTry = 1; ; rateTry++) {
+  for (let rateTry = 1;; rateTry++) {
     response = await fetch(url, {
       method: "POST",
       headers: {
@@ -238,11 +238,13 @@ async function translate(
       signal: AbortSignal.timeout(120_000),
     });
     if (response.status !== 429 || rateTry > 4) break;
-    const retryAfterS =
-      parseFloat(response.headers.get("retry-after") ?? "") || 5;
+    const retryAfterS = parseFloat(response.headers.get("retry-after") ?? "") ||
+      5;
     const waitMs = Math.min(retryAfterS, 60) * 1000 + Math.random() * 1_000;
     console.warn(
-      `[rate] 429 from ${model}, waiting ${Math.round(waitMs / 1000)}s before retry`,
+      `[rate] 429 from ${model}, waiting ${
+        Math.round(waitMs / 1000)
+      }s before retry`,
     );
     await sleep(waitMs);
   }
@@ -253,11 +255,13 @@ async function translate(
     );
   }
   const envelope = payload as Record<string, unknown>;
-  const choice = ((envelope.choices as Record<string, unknown>[] | undefined)?.[0] ??
-    {}) as Record<string, unknown>;
-  const message = (typeof choice.message === "object" && choice.message !== null
-    ? choice.message
-    : {}) as Record<string, unknown>;
+  const choice =
+    ((envelope.choices as Record<string, unknown>[] | undefined)?.[0] ??
+      {}) as Record<string, unknown>;
+  const message =
+    (typeof choice.message === "object" && choice.message !== null
+      ? choice.message
+      : {}) as Record<string, unknown>;
   const content =
     // standard OpenAI shape: choices[0].message.content
     (typeof message.content === "string" ? message.content : "").trim() ||
@@ -268,11 +272,10 @@ async function translate(
   if (!content) {
     const reasoning = message.reasoning_content ?? message.reasoning;
     throw new Error(
-      `empty content (finish_reason=${
-        choice.finish_reason
-      }) choice-keys=[${Object.keys(choice).join(",")}] content-type=${
-        typeof choice.content
-      } message-type=${typeof choice.message} reasoning=${
+      `empty content (finish_reason=${choice.finish_reason}) choice-keys=[${
+        Object.keys(choice).join(",")
+      }] content-type=${typeof choice.content} message-type=${typeof choice
+        .message} reasoning=${
         typeof reasoning === "string"
           ? `${reasoning.length}ch: ${JSON.stringify(reasoning.slice(0, 150))}`
           : typeof reasoning

@@ -8,8 +8,15 @@
  * everything else falls back to env.ASSETS.fetch so the SPA handles it.
  */
 
+/** the pieces of the generated results document the JSON routes read */
+interface ResultsDoc {
+  directions: { runs: { label: string }[] }[];
+  token_survival: { label: string; direction: string }[];
+}
+
 interface Env {
-  ASSETS: { fetch: (request: Request) => Promise<Response> };
+  // the assets binding's fetch accepts anything fetch() does, URL objects included
+  ASSETS: { fetch: (request: Request | URL) => Promise<Response> };
 }
 
 export default {
@@ -20,21 +27,45 @@ export default {
         status,
         headers: { "content-type": "application/json; charset=utf-8" },
       });
+    const loadResults = async (): Promise<
+      { ok: true; results: ResultsDoc } | { ok: false; error: Response }
+    > => {
+      const data = await env.ASSETS.fetch(
+        new URL("/data/results.json", url.origin),
+      );
+      if (!data.ok) {
+        return {
+          ok: false,
+          error: json(
+            { error: "results data not built; run `deno task data`" },
+            503,
+          ),
+        };
+      }
+      return { ok: true, results: await data.json() };
+    };
 
     if (url.pathname === "/index.json") {
-      const data = await env.ASSETS.fetch(new URL("/data/results.json", url.origin));
-      if (!data.ok) return json({ error: "results data not built; run `deno task data`" }, 503);
+      const data = await env.ASSETS.fetch(
+        new URL("/data/results.json", url.origin),
+      );
+      if (!data.ok) {
+        return json(
+          { error: "results data not built; run `deno task data`" },
+          503,
+        );
+      }
       return new Response(data.body, data);
     }
 
     const runMatch = url.pathname.match(/^\/runs\/([^/]+)\.json$/);
     if (runMatch) {
-      const data = await env.ASSETS.fetch(new URL("/data/results.json", url.origin));
-      if (!data.ok) return json({ error: "results data not built; run `deno task data`" }, 503);
-      const results = await data.json();
+      const loaded = await loadResults();
+      if (!loaded.ok) return loaded.error;
+      const { results } = loaded;
       const label = decodeURIComponent(runMatch[1]);
       for (const direction of results.directions) {
-        const run = direction.runs.find((r: { label: string }) => r.label === label);
+        const run = direction.runs.find((r) => r.label === label);
         if (run) return json(run);
       }
       for (const row of results.token_survival) {
@@ -43,15 +74,21 @@ export default {
       return json({ error: `no run labelled ${label}` }, 404);
     }
 
-    const survivalMatch = url.pathname.match(/^\/survival\/(en-id|id-en)\.json$/);
+    const survivalMatch = url.pathname.match(
+      /^\/survival\/(en-id|id-en)\.json$/,
+    );
     if (survivalMatch) {
-      const data = await env.ASSETS.fetch(new URL("/data/results.json", url.origin));
-      if (!data.ok) return json({ error: "results data not built; run `deno task data`" }, 503);
-      const results = await data.json();
-      const direction = `${survivalMatch[1].slice(0, 2)}->${survivalMatch[1].slice(3)}`;
+      const loaded = await loadResults();
+      if (!loaded.ok) return loaded.error;
+      const { results } = loaded;
+      const direction = `${survivalMatch[1].slice(0, 2)}->${
+        survivalMatch[1].slice(3)
+      }`;
       return json({
         direction,
-        rows: results.token_survival.filter((row: { direction: string }) => row.direction === direction),
+        rows: results.token_survival.filter((row) =>
+          row.direction === direction
+        ),
       });
     }
 

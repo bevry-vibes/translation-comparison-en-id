@@ -22,11 +22,7 @@
 
 import Cloudflare from "npm:cloudflare@7.1.0";
 import { exactMatchRate, perSentenceChrf, scoreAll } from "./metrics.ts";
-import {
-  buildMessages,
-  ENGINE_PRESERVE_SYSTEM,
-  ENGINE_SYSTEM,
-} from "./prompts.ts";
+import { buildMessages } from "./prompts.ts";
 import { OPENAI_COMPAT } from "./providers.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
@@ -195,9 +191,11 @@ async function postChatRetry(
         if (attempt >= 5) throw e;
         waited += (performance.now() - started) / 1000 + wait;
         console.warn(
-          `[warn] ${timedOut ? `request timed out after ${REQUEST_TIMEOUT_MS / 1000}s` : e.message}; retry ${
-            attempt + 1
-          } in ${wait.toFixed(0)}s`,
+          `[warn] ${
+            timedOut
+              ? `request timed out after ${REQUEST_TIMEOUT_MS / 1000}s`
+              : e.message
+          }; retry ${attempt + 1} in ${wait.toFixed(0)}s`,
         );
         await new Promise((r) => setTimeout(r, wait * 1000));
         attempt++;
@@ -584,15 +582,11 @@ async function main() {
       });
     console.log(`wrote ${outPath}`);
     console.log(
-      "run `deno task -s data && deno task deploy` (in site/) to refresh the results site",
+      "run `cd site && deno task deploy` to refresh the results site (data -> build -> deploy)",
     );
   } finally {
     releaseLock();
   }
 }
-
-// touch the prompt constants so deno check keeps them honest even when unused paths change
-void ENGINE_SYSTEM;
-void ENGINE_PRESERVE_SYSTEM;
 
 await main();

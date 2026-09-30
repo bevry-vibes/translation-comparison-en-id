@@ -14,7 +14,7 @@
 # masked mode runs the same models over data/masked.jsonl with the `engine-preserve`
 # prompt (the production engine instruction plus the keep-the-placeholder-tokens
 # clause) for eval/deno/token_survival.ts scoring instead of the summarize tables.
-# Runs are sequential and the memguard run lock enforces one benchmark at a time.
+# Runs are sequential and the harness's run lock enforces one benchmark at a time.
 
 set -euo pipefail
 
@@ -33,7 +33,7 @@ OR_REASON_OFF='{"reasoning":{"enabled":false}}'
 DS_THINK_OFF='{"thinking":{"type":"disabled"}}'
 
 # provider|base-url|api-key-var|model-id|result-name|chat-kwargs
-# keep in sync with the gateway metadata in eval/providers.py
+# keep in sync with the gateway metadata in eval/deno/providers.ts
 MODELS=(
   "openrouter|$OR_URL|OPENROUTER_API_KEY|qwen/qwen3-30b-a3b-instruct-2507|or-qwen3-30b-a3b-2507|"
   "openrouter|$OR_URL|OPENROUTER_API_KEY|qwen/qwen3-235b-a22b-2507|or-qwen3-235b-a22b-2507|"
@@ -99,7 +99,6 @@ done
 
 if [[ "$MODE" == masked ]]; then
   deno run -A eval/deno/token_survival.ts
-else
-  (cd site && deno task data)
 fi
+(cd site && deno task data)
 progress_emit "provider-sweep ($PROVIDER, ${MODE:-plain})" complete "$TOTAL_LEGS" "$TOTAL_LEGS" "done"

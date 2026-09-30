@@ -54,7 +54,8 @@ async function httpJson(url: string): Promise<Record<string, unknown>> {
   throw lastError;
 }
 
-interface FloresPair {
+/** one evaluation segment; FloresPair and TatoebaPair were field-identical */
+interface TestPair {
   id: string;
   src: string;
   tgt: string;
@@ -83,7 +84,7 @@ function pairFrom(
   tgt: string,
   source: string,
   reference: string,
-): FloresPair {
+): TestPair {
   return {
     id,
     src,
@@ -94,7 +95,7 @@ function pairFrom(
   };
 }
 
-async function loadFlores(limit: number): Promise<FloresPair[]> {
+async function loadFlores(limit: number): Promise<TestPair[]> {
   if (limit <= 0) return [];
   const span = Math.min(limit, 60); // one API page is enough for the default sample
   const [idRows, enRows] = await Promise.all([
@@ -102,7 +103,7 @@ async function loadFlores(limit: number): Promise<FloresPair[]> {
     floresRows("en", 0, span),
   ]);
   const enById = new Map(enRows.map((row) => [row.row.id, row.row.sentence]));
-  const pairs: FloresPair[] = [];
+  const pairs: TestPair[] = [];
   for (const row of idRows) {
     const reference = enById.get(row.row.id);
     if (reference !== undefined) {
@@ -123,7 +124,7 @@ async function loadFlores(limit: number): Promise<FloresPair[]> {
 async function loadFloresEnid(
   offset: number,
   limit: number,
-): Promise<FloresPair[]> {
+): Promise<TestPair[]> {
   if (limit <= 0) return [];
   // a later row window than the id->en sample so no sentence appears in both directions
   const [idRows, enRows] = await Promise.all([
@@ -131,7 +132,7 @@ async function loadFloresEnid(
     floresRows("en", offset, limit),
   ]);
   const idById = new Map(idRows.map((row) => [row.row.id, row.row.sentence]));
-  const pairs: FloresPair[] = [];
+  const pairs: TestPair[] = [];
   for (const row of enRows) {
     const reference = idById.get(row.row.id);
     if (reference !== undefined) {
@@ -198,34 +199,26 @@ async function readTatoebaPairs(archive: string): Promise<[string, string][]> {
     .filter(([en, idn]) => en && idn);
 }
 
-function tatoebaCandidates(archive: string): [string, string][] {
-  return readTatoebaPairs(archive).then((pairs) =>
-    pairs.filter(([en, idn]) =>
-      idn.length >= 15 && idn.length <= 110 && en.length >= 15 &&
-      en.length <= 110
-    )
+async function tatoebaCandidates(
+  archive: string,
+): Promise<[string, string][]> {
+  const pairs = await readTatoebaPairs(archive);
+  return pairs.filter(([en, idn]) =>
+    idn.length >= 15 && idn.length <= 110 && en.length >= 15 &&
+    en.length <= 110
   );
-}
-
-interface TatoebaPair {
-  id: string;
-  src: string;
-  tgt: string;
-  category: string;
-  source: string;
-  reference: string;
 }
 
 async function loadTatoeba(
   limit: number,
   seed: number,
   exclude: Set<string>,
-): Promise<TatoebaPair[]> {
+): Promise<TestPair[]> {
   const archive = await ensureTatoebaZip();
   if (!archive || limit <= 0) return [];
   const pairs = await tatoebaCandidates(archive);
   new MT19937().seed(seed).shuffle(pairs);
-  const out: TatoebaPair[] = [];
+  const out: TestPair[] = [];
   let i = 0;
   for (const [en, idn] of pairs) {
     if (exclude.has(`${en}\u0000${idn}`)) continue;
@@ -246,12 +239,12 @@ async function loadTatoeba(
 async function loadTatoebaEnid(
   limit: number,
   exclude: Set<string>,
-): Promise<TatoebaPair[]> {
+): Promise<TestPair[]> {
   const archive = await ensureTatoebaZip();
   if (!archive || limit <= 0) return [];
   const pairs = await tatoebaCandidates(archive);
   new MT19937().seed(17).shuffle(pairs);
-  const out: TatoebaPair[] = [];
+  const out: TestPair[] = [];
   let i = 0;
   for (const [en, idn] of pairs) {
     if (exclude.has(`${en}\u0000${idn}`)) continue;
@@ -269,12 +262,12 @@ async function loadTatoebaEnid(
   return out;
 }
 
-function loadCurated(): Record<string, string>[] {
+function loadCurated(): TestPair[] {
   const path = DATA + "curated.jsonl";
   try {
     return Deno.readTextFileSync(path).split("\n").filter((l) => l.trim()).map((
       l,
-    ) => JSON.parse(l));
+    ) => JSON.parse(l) as TestPair);
   } catch {
     return [];
   }
@@ -298,7 +291,7 @@ const tatoeba = parseInt(opts.tatoeba ?? "40", 10);
 const floresEnid = parseInt(opts["flores-enid"] ?? "0", 10);
 const tatoebaEnid = parseInt(opts["tatoeba-enid"] ?? "0", 10);
 
-const entries: Record<string, string>[] = [
+const entries: TestPair[] = [
   ...loadCurated(),
   ...(await loadFlores(flores)),
   ...(await loadTatoeba(tatoeba, 13, new Set())),

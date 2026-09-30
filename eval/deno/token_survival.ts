@@ -20,13 +20,15 @@
  * Usage: deno run -A eval/deno/token_survival.ts [--glob 'results/*-masked*.json']
  */
 
-import { perSentenceChrf, scoreAll } from "./metrics.ts";
+import { scoreAll } from "./metrics.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const TOKEN_RE = /\[\[(\d+)\]\]/g;
 const MARKER_OPEN_RE = /\[\[/g;
 const MARKER_CLOSE_RE = /\]\]/g;
-const MARKER_CHARS_RE = /\[\[|\]\]/g;
+// not global: a global regex would carry lastIndex across .test() calls and
+// silently skip the stray-marker check on later segments
+const MARKER_CHARS_RE = /\[\[|\]\]/;
 
 interface TruthName {
   index: number;
@@ -173,11 +175,13 @@ function main() {
       if (!entry) throw new Error(`masked truth missing for ${sample.id}`);
       const score = scoreSegment(sample.hypothesis, entry);
       if (score.passed) passed++;
-      else {failures.push({
+      else {
+        failures.push({
           id: sample.id,
           failures: score.failures,
           hypothesis: sample.hypothesis,
-        });}
+        });
+      }
       restoredTexts.push(score.restored);
       references.push(entry.reference);
     }

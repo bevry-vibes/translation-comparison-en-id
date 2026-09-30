@@ -22,7 +22,7 @@ run_direction() {
       --name translategemma-4b || echo "[warn] translategemma run failed"
   fi
 
-  # Hy-MT2 via Ollama (registered from a local GGUF by pull-models.sh)
+  # Hy-MT2 via Ollama (registered locally from a GGUF; see docs/model-survey.md)
   if ollama list 2>/dev/null | grep -qi 'hy-mt2'; then
     deno run -A eval/deno/run_eval.ts --backend ollama --model Hy-MT2-1.8B \
       --prompt-style hymt2 --src "$src" --tgt "$tgt" \

@@ -22,7 +22,7 @@ import {
 } from "../../eval/deno/providers.ts";
 import type { CanonicalInfo } from "../src/types.ts";
 import { canonicalFor } from "./models.ts";
-import { priceOf, type Cost } from "./pricing.ts";
+import { type Cost, priceOf } from "./pricing.ts";
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const RESULTS = ROOT + "results/";
@@ -34,7 +34,7 @@ const PROMPT_DESCRIPTIONS: Record<string, string> = {
   engine:
     "the production translation-engine system instruction; the raw source text is the user message",
   "engine-preserve":
-    "engine plus an explicit keep-the-protection-tokens-verbatim clause (masked segments)",
+    "engine plus an explicit keep-the-[[n]]-markers-verbatim clause (masked segments)",
   none:
     "raw source text only — dedicated NMT models; the qwen-mt family adds translation_options",
   generic: "plain translate-this instruction for general local LLMs",
@@ -89,7 +89,6 @@ function providerOf(
 function replicationFor(payload: RunPayload): Record<string, unknown> {
   const { label, model, src, tgt, backend } = payload;
   const style = payload.prompt_style;
-  const py = ".venv/bin/python eval/run_eval.py"; // historical rows were python-driven
   const deno = "deno run -A eval/deno/run_eval.ts";
   const openai = openaiProviderFor(label);
   if (openai) {
@@ -166,7 +165,6 @@ function replicationFor(payload: RunPayload): Record<string, unknown> {
       ],
     };
   }
-  void py;
   return {
     command: `# no replication recipe for backend ${backend}`,
     notes: [],
@@ -273,9 +271,13 @@ function survivalRows(): (SurvivalRowLike & {
   cost: Cost | null;
 })[] {
   const path = RESULTS + "token-survival.json";
-  const data = JSON.parse(Deno.readTextFileSync(path)) as { runs: SurvivalRowLike[] };
+  const data = JSON.parse(Deno.readTextFileSync(path)) as {
+    runs: SurvivalRowLike[];
+  };
   return data.runs.map((row) => {
-    const { provider, hosted } = providerOf({ label: row.label, backend: row.backend } as RunPayload);
+    const { provider, hosted } = providerOf(
+      { label: row.label, backend: row.backend } as RunPayload,
+    );
     const canonical = canonicalFor(row.model);
     return {
       ...row,
