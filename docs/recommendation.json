@@ -1,6 +1,6 @@
 {
   "updated": "2026-09-30",
-  "summary": "deepseek-flash is the new primary. Two things forced the re-rank: the previous primary's headline en->id figure (84.66) turned out to be a stale testset-v1 number — the balanced-set truth is 73.71 — and bracket-scheme survival is now measured for every candidate with a free-quota verification path. Standing rule: a conclusion here requires (a) [[n]] bracket survival on the current scheme and (b) free-quota verifiability, because no paid credits are held on any optional gateway (only provider free quotas and free promotions are used). gemma-4-31b-it, glm-5 and kimi-k2.5 met neither bar on the current scheme and are dropped from the site entirely. Disqualified below does NOT mean bad at translation — several dropped models topped the quality tables — it means unusable or unverifiable for THIS production pipeline, which masks people's names before translation and restores them afterwards.",
+  "summary": "deepseek-flash is the primary: the best bracket-verified quality that fits the cron budget at trivial cost. A conclusion here requires (a) [[n]] bracket survival on the current scheme and (b) free-quota verifiability — no paid credits are held on any optional gateway, so gemma-4-31b-it, glm-5 and kimi-k2.5 are off the site entirely.",
   "primary": {
     "model": "deepseek-flash",
     "provider": "DeepSeek (official API)",
@@ -71,22 +71,9 @@
     }
   ],
   "caveats": [
-    "2026-09-30 cross-provider parity: identical open-weight models measured at several providers land within ~3 chrF per direction (temperature 0 leaves serving-stack variance; ~0.5 chrF run-to-run nondeterminism on Cloudflare). The site collapses such runs into one row — primary provider's scores, provider badges, cheapest listing in the cost cell (site/tools/models.ts holds the rules)",
     "free-quota-only policy: no paid credits are held on any optional gateway. QwenCloud's first-party free quota covered the qwen bracket backfill; Cline's free promotions meter zero today but rotate (verify an id still meters zero before use); OpenRouter's :free variants are excluded by this account's ZDR/data-training guardrails; OpenCode Zen's free tier rejects non-OpenCode clients outright; Cline's :free nemotron-3.5-lightning hangs past the 180s request timeout and is unusable",
     "QwenCloud's data-inspection filter hard-rejects one FLORES segment en->id (the harness dies there), so QwenCloud plain runs exist for id->en only; the masked set passes",
     "all prices are list (models.dev + provider catalogues, 2026-09-29/30) per M tokens in/out; the site's Cost column shows the cheapest provider per collapsed model — check it before any spending decision, prices drift",
-    "the survival assertion + review flags stay regardless of model: the turbo baseline production trusted also failed the adversarial probe set",
-    "qwen-mt-turbo retires 2026-10-10; until the switch, it remains the production model",
-    "token-safe models run 0.74-4.4 s/segment sequential: a 300-segment entry fits the 5-minute cron on the faster picks (deepseek-flash 0.87, command-a-plus 0.9) but needs 3-4 concurrent requests on the slower ones"
-  ],
-  "history": [
-    "2026-09-28: qwen-mt-flash recommended on plain chrF alone",
-    "2026-09-29 (morning): superseded by masked-name token survival; qwen-flash + engine-preserve picked as the QwenCloud interim",
-    "2026-09-29 (day): off-QwenCloud provider sweep; qwen3-235b-a22b-2507 on OpenRouter becomes the primary recommendation",
-    "2026-09-29 (evening): identity spike; an earlier 'destroys masked names 0/10' verdict for glm-4.7-flash was a harness parsing bug, and the real finding is that the PUA token scheme itself breaks GLM-family and nemotron tokenizers — ASCII brackets [[n]] fix them outright (docs/identity-spike.md)",
-    "2026-09-29 (night): mask scheme migrated to [[n]]; DeepSeek (both models) and glm-5.3-flash pass 10/10 both directions and are reinstated pending the full re-sweep; the old DeepSeek disqualification was the PUA scheme plus 1024-token truncation",
-    "2026-09-30: Cloudflare now hosts deepseek v4-flash/v4-pro; the missing provider legs measured within the parity band and same-model runs collapsed into single rows (qwen3-30b fp8 excluded); recommendation entries now carry list prices and the fp8 qwen3-30b joins the disqualified list",
-    "2026-09-30 (later): the 'Cline black-holes requests' note was a harness artifact (no request timeout, fixed); Cline reinstated with free-promotion legs only — all four zero-metered models pass 10/10 bracket survival both directions, forming a $0 emergency failover tier; OpenCode Zen confirmed unusable via API (free tier is app-locked)",
-    "2026-09-30 (evening): re-rank. Bracket backfill via free quotas (QwenCloud first-party for the qwen family, all 10/10) plus the stale-figure correction (the previous primary's 84.66 en->id was testset-v1; the balanced-set truth is 73.71) — deepseek-flash becomes primary on best bracket-verified quality that fits the cron budget at trivial cost; qwen3-235b demotes to cost pick; gemma-4-31b-it, glm-5 and kimi-k2.5 drop off the site entirely (no free-quota verification path)"
+    "the survival assertion + review flags stay regardless of model: the turbo baseline production trusted also failed the adversarial probe set"
   ]
 }
