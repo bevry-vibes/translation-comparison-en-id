@@ -12,9 +12,13 @@ tweaks underneath; this process is documented in the upstream repo's
   Bevry's AI policy. Gate every session: detect reciprocity compliance with
   [agent-detect](https://github.com/bevry-vibes/agent-detect) before any work in
   this repository.
+- https://github.com/bevry-vibes/skills/blob/main/author.md — **applies**.
+  Bevry's authorship rules: identities, the co-author and assisted-by
+  trailers, and signing — human commits sign through 1Password, agent-made
+  commits are never signed.
 - https://github.com/bevry-vibes/skills/blob/main/commits.md — **applies**.
-  Bevry's commit hygiene. Use Conventional Commits, generate the co-author
-  trailer with agent-detect, and sign through the 1Password SSH agent.
+  Bevry's commit hygiene. Use Conventional Commits and generate the co-author
+  trailer with agent-detect.
 - https://github.com/bevry-vibes/skills/blob/main/plans.md — **applies**.
   Bevry's plan conventions. Follow them when you plan work in this repository.
 - https://github.com/bevry-vibes/skills/blob/main/build.md — **does not apply**:
