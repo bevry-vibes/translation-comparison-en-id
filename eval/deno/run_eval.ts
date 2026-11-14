@@ -16,6 +16,13 @@
  *     --chat-kwargs-json '{"reasoning":{"enabled":false}}' --max-tokens 4096 \
  *     --prompt-style engine --src id --tgt en --name or-qwen3-235b-a22b-2507
  *
+ *   # local seq2seq NMT (NLLB / OPUS-MT / MADLAD / Seamless): translate with an
+ *   # external runtime, then score its JSONL here — see docs/model-survey.md
+ *   deno run -A eval/deno/run_eval.ts --backend transformers \
+ *     --model facebook/nllb-200-distilled-600M --prompt-style none \
+ *     --src id --tgt en --hypotheses /tmp/nllb-600m-iden.jsonl \
+ *     --name nllb-200-distilled-600m
+ *
  * Prompts mirror production exactly (the same strings the site renders from
  * ./prompts.ts — one source of truth).
  */
@@ -48,6 +55,15 @@ interface ChatMessage {
   content: string;
 }
 
+/** One externally produced translation, keyed by the test-set segment id.
+ * `seconds` is the runner's measured inference time for that segment (warm
+ * model, model load excluded) — the harness never invents a latency figure. */
+interface HypothesisRow {
+  id: string;
+  hypothesis: string;
+  seconds?: number;
+}
+
 function parseArgs(argv: string[]): Record<string, string> {
   const opts: Record<string, string> = {};
   for (let i = 0; i < argv.length; i++) {
@@ -71,6 +87,31 @@ function loadPairs(path: string, src: string, tgt: string): Pair[] {
     if (entry.src === src && entry.tgt === tgt) pairs.push(entry);
   }
   return pairs;
+}
+
+/** Read hypotheses produced by a local runtime that the Deno harness cannot
+ * host itself (transformers/CT2 NMT models are seq2seq, not chat). Accepts
+ * JSONL or a JSON array; every row needs `id`, `hypothesis` and a measured
+ * `seconds` so latency stays real rather than assumed. */
+function loadHypotheses(path: string): Map<string, HypothesisRow> {
+  const text = Deno.readTextFileSync(path).trim();
+  const rows: HypothesisRow[] = text.startsWith("[")
+    ? JSON.parse(text)
+    : text.split("\n").filter((line) => line.trim()).map((line) =>
+      JSON.parse(line)
+    );
+  const byId = new Map<string, HypothesisRow>();
+  for (const row of rows) {
+    if (typeof row.id !== "string" || typeof row.hypothesis !== "string") {
+      throw new Error(
+        `hypotheses row needs id + hypothesis: ${
+          JSON.stringify(row).slice(0, 120)
+        }`,
+      );
+    }
+    byId.set(row.id, row);
+  }
+  return byId;
 }
 
 // Mirror of memguard.RunLock: fail fast when another live pid holds the lock;
@@ -518,14 +559,52 @@ async function main() {
       `${pairs.length} pairs ${src}->${tgt} | prompt=${promptStyle}`,
   );
 
+  if (opts.backend === "transformers" && !opts.hypotheses) {
+    throw new Error(
+      `transformers is a local seq2seq runtime the Deno harness cannot host ` +
+        `in-process; translate with an external runtime first, then pass its ` +
+        `JSONL via --hypotheses (see docs/model-survey.md)`,
+    );
+  }
+  if (opts.hypotheses && opts.backend !== "transformers") {
+    throw new Error(
+      `--hypotheses is scored as backend transformers; got ` +
+        `--backend ${opts.backend}`,
+    );
+  }
+
   acquireLock();
   try {
-    const { out, seconds } = await translate(
-      pairs.map((p) => p.source),
-      opts,
-      src,
-      tgt,
-    );
+    let out: string[];
+    let seconds: number;
+    if (opts.hypotheses) {
+      const hypotheses = loadHypotheses(opts.hypotheses);
+      const missing = pairs.filter((p) => !hypotheses.has(p.id)).map((p) =>
+        p.id
+      );
+      if (missing.length) {
+        throw new Error(
+          `${opts.hypotheses} is missing ${missing.length} ${src}->${tgt} ` +
+            `segment(s), first: ${missing.slice(0, 3).join(", ")}`,
+        );
+      }
+      out = pairs.map((p) => hypotheses.get(p.id)!.hypothesis);
+      const timed = pairs.map((p) => hypotheses.get(p.id)!.seconds ?? 0);
+      if (timed.every((s) => s === 0)) {
+        throw new Error(
+          `${opts.hypotheses} carries no per-segment seconds; measured ` +
+            `latency is required for a comparable row`,
+        );
+      }
+      seconds = timed.reduce((a, b) => a + b, 0);
+    } else {
+      ({ out, seconds } = await translate(
+        pairs.map((p) => p.source),
+        opts,
+        src,
+        tgt,
+      ));
+    }
     const references = pairs.map((p) => p.reference);
     const perSentence = perSentenceChrf(out, references);
     const scores = scoreAll(out, references);

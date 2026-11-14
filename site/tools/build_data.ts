@@ -153,6 +153,19 @@ function replicationFor(payload: RunPayload): Record<string, unknown> {
       notes: ["local model: the harness holds the one-benchmark run lock"],
     };
   }
+  if (backend === "transformers") {
+    return {
+      command:
+        `# 1. translate locally with the runtime named in docs/model-survey.md ` +
+        `(it writes {id,hypothesis,seconds} JSONL)\n` +
+        `# 2. score the JSONL with the harness:\n` +
+        `${deno} --backend transformers --model '${model}' --prompt-style none ` +
+        `--src ${src} --tgt ${tgt} --hypotheses "$TMPDIR/${label}.jsonl" --name ${label}`,
+      notes: [
+        "local seq2seq NMT: the Deno harness scores it, the external runtime translates it; per-segment latency is the runner's measured inference time, so run one model at a time",
+      ],
+    };
+  }
   if (backend === "openai" && QWENCLOUD_CHAT_MODELS.has(model)) {
     return {
       command:

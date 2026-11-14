@@ -87,6 +87,10 @@ export const BACKENDS: Record<
   "cloudflare-chat": { label: "Cloudflare Workers AI", hosted: true },
   kagi: { label: "Kagi Translate", hosted: true },
   ollama: { label: "Ollama (local)", hosted: false },
+  // local Hugging Face seq2seq NMT (NLLB / OPUS-MT / MADLAD / Seamless): the
+  // external runtime translates, the harness scores via --hypotheses. Its own
+  // local latency class — not comparable with Ollama rows or hosted round trips.
+  transformers: { label: "transformers (local)", hosted: false },
 };
 
 /** The QwenCloud raisable chat legs (qwen-flash, qwen3.x-flash) ran through

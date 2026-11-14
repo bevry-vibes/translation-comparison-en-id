@@ -22,8 +22,10 @@ first.
 (78 segments per direction) for live rows, `masked.jsonl` (10 per direction) for
 `*-masked-*` rows. `metrics` — corpus `chrf`, `chrfpp`, `bleu`, 0–100, higher is better.
 `metric_backend` — `sacrebleu` or the bundled fallback. `seconds_per_sentence` — wall clock
-per segment after warmup. `chrF_by_category` — average per-sentence chrF per category.
-`samples` — every segment with per-sentence chrF.
+per segment after warmup. For `backend: "transformers"` rows it is the external local
+runtime's measured inference time (model load and warmup excluded), carried in through
+`--hypotheses`; the harness scores the JSONL and never assumes a latency. `chrF_by_category`
+— average per-sentence chrF per category. `samples` — every segment with per-sentence chrF.
 
 The site's joined rows add: `provider` (gateway label), `hosted` (latency comparability
 class), `best` (per-column best flags within a direction), `samples_capped`
@@ -47,7 +49,10 @@ primary provider).
    `restored_chrf` is measured against the masked-set references — a secondary hint, never a
    quality rank. Verdicts are strict: one dropped name fails the run.
 3. **Latency classes don't mix.** Hosted rows time one network round trip on warm models;
-   local (Ollama) rows time local GPU/CPU inference. Compare only within a class.
+   local (Ollama) rows time local GPU/CPU inference; `transformers` rows time an external
+   local seq2seq runtime (the 2026-11-14 NMT rows used Apple M1 MPS, bf16 for MADLAD and
+   Seamless, fp32 for NLLB, CPU fp32 for OPUS-MT). Compare only within a class — and read
+   MPS timings as this machine's, not a CPU baseline.
 4. **chrF differences under ~1 point are noise** at n=78 (one reference per segment penalizes
    valid alternatives). Use the per-category tables and the samples to understand *why*, and
    prefer BLEU/chrF++ agreement before claiming a ranking.
@@ -67,7 +72,8 @@ primary provider).
 
 ## How to replicate a run
 
-One command per family; all need `.env` (gitignored) with the provider keys:
+One command per family; the hosted families need `.env` (gitignored) with the provider
+keys. Local models need no credentials:
 
 ```bash
 # the off-QwenCloud sweep (OpenRouter + DeepSeek official + Cline free legs; 12 models, both directions)
@@ -82,6 +88,34 @@ deno run -A eval/deno/run_eval.ts --backend openai --model qwen/qwen3-235b-a22b-
   --chat-kwargs-json '{"reasoning":{"enabled":false}}' --max-tokens 4096 \
   --prompt-style engine --src id --tgt en --name or-qwen3-235b-a22b-2507
 ```
+
+### Local seq2seq NMT (`--hypotheses`)
+
+The Deno harness cannot host a seq2seq model in-process. Translate with any local runtime
+that writes one `{id, hypothesis, seconds}` JSONL row per test-set segment, then score that
+file — the metrics, schema, direction split and run lock stay the harness's:
+
+```bash
+# keep multi-GB model caches off the boot volume (this machine's scratch disk)
+export HF_HOME=/Volumes/Scratchpad/Temp/huggingface
+export HF_HUB_CACHE=/Volumes/Scratchpad/Temp/huggingface/hub
+export TRANSFORMERS_CACHE=/Volumes/Scratchpad/Temp/transformers
+export TORCH_HOME=/Volumes/Scratchpad/Temp/torch
+export PIP_CACHE_DIR=/Volumes/Scratchpad/Temp/pip
+export TMPDIR=/Volumes/Scratchpad/Temp/tmp
+export UV_CACHE_DIR=/Volumes/Scratchpad/Temp/uv
+
+deno run -A eval/deno/run_eval.ts --backend transformers \
+  --model facebook/nllb-200-distilled-600M --prompt-style none \
+  --src id --tgt en --hypotheses "$TMPDIR/nllb-600m-iden.jsonl" \
+  --name nllb-200-distilled-600m
+```
+
+`docs/model-survey.md` has the per-family runner settings (NLLB fp32, MADLAD bf16, Seamless
+on the 4.x transformers line with `tiktoken` + `protobuf`). Timings must come from the
+runner with a warm model and model load excluded; run one model at a time. Masked runs use
+`--testset data/masked.jsonl --name <base>-masked`; `prompt-style none` is the only honest
+setting for NMT models, which cannot follow a preservation instruction.
 
 After any new run: `deno run -A eval/deno/token_survival.ts` (if masked runs changed), then
 `cd site && deno task deploy` (regenerates the site data, builds, and deploys).
