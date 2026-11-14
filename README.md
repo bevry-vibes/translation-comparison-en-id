@@ -1,10 +1,10 @@
 # Indonesian ⇄ English: free/local model exploration + benchmark harness
 
 A survey of AI models for translation between Indonesian (`id`) and English
-(`en`): local Ollama models plus the hosted gateways — **OpenRouter, DeepSeek
-official, Cline (free promotions), QwenCloud, Cloudflare Workers AI** (the
-deployment target) and **Kagi Translate**. A small Deno harness scores the
-models.
+(`en`): local Ollama and Hugging Face NMT models plus the hosted gateways —
+**OpenRouter, DeepSeek official, Cline (free promotions), QwenCloud, Cloudflare
+Workers AI** (the deployment target) and **Kagi Translate**. A small Deno
+harness scores the models.
 
 - 📊 **[docs/model-survey.md](docs/model-survey.md)** — the survey: candidates,
   licences, published quality, hardware sizing, runtimes, evaluation options and

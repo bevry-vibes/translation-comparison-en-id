@@ -81,6 +81,38 @@
    "timestamp": "2026-09-29T16:38:15+00:00"
   },
   {
+   "label": "seamless-m4t-v2-large-masked-enid",
+   "file": "seamless-m4t-v2-large-masked-enid.json",
+   "model": "facebook/seamless-m4t-v2-large",
+   "prompt_style": "none",
+   "backend": "transformers",
+   "direction": "en->id",
+   "passed": 10,
+   "total": 10,
+   "verdict": "PASS",
+   "restored_chrf": 84.71,
+   "restored_chrfpp": 84.14,
+   "restored_bleu": 66.71,
+   "failures": [],
+   "timestamp": "2026-11-14T08:05:03+00:00"
+  },
+  {
+   "label": "madlad400-3b-mt-masked-enid",
+   "file": "madlad400-3b-mt-masked-enid.json",
+   "model": "google/madlad400-3b-mt",
+   "prompt_style": "none",
+   "backend": "transformers",
+   "direction": "en->id",
+   "passed": 10,
+   "total": 10,
+   "verdict": "PASS",
+   "restored_chrf": 85.32,
+   "restored_chrfpp": 84.86,
+   "restored_bleu": 71.09,
+   "failures": [],
+   "timestamp": "2026-11-14T07:49:46+00:00"
+  },
+  {
    "label": "hymt2-1.8b-masked-enid",
    "file": "hymt2-1.8b-masked-enid.json",
    "model": "Hy-MT2-1.8B",
@@ -337,6 +369,174 @@
    "timestamp": "2026-09-30T07:10:56+00:00"
   },
   {
+   "label": "opus-mt-en-id-masked-enid",
+   "file": "opus-mt-en-id-masked-enid.json",
+   "model": "Helsinki-NLP/opus-mt-en-id",
+   "prompt_style": "none",
+   "backend": "transformers",
+   "direction": "en->id",
+   "passed": 4,
+   "total": 10,
+   "verdict": "FAIL",
+   "restored_chrf": 67.92,
+   "restored_chrfpp": 66.85,
+   "restored_bleu": 42.16,
+   "failures": [
+    {
+     "id": "masked-enid-02",
+     "failures": [
+      "missing token [[2]] (Nanik): expected 1, found 0",
+      "stray bracket markers: 1 unclosed / 0 unopened beyond the 0 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Nanik\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[[2] mempersiapkan laporan keuangan yayasan pada akhir setiap bulan."
+    },
+    {
+     "id": "masked-enid-04",
+     "failures": [
+      "missing token [[4]] (Tito): expected 1, found 0",
+      "stray bracket markers: 1 unclosed / 0 unopened beyond the 0 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Tito\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[[4] dokumen kegiatan komunitas melalui foto dan video singkat."
+    },
+    {
+     "id": "masked-enid-07",
+     "failures": [
+      "missing token [[3]] (Wiwit): expected 1, found 0",
+      "missing token [[5]] (Ben): expected 1, found 0",
+      "name did not survive restoration: \"Wiwit\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Ben\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "merekomendasikan peserta mendaftar sebelum tanggal 15."
+    },
+    {
+     "id": "masked-enid-08",
+     "failures": [
+      "missing token [[2]] (Nanik): expected 2, found 1",
+      "missing token [[4]] (Tito): expected 1, found 0",
+      "stray bracket markers: 2 unclosed / 0 unopened beyond the 1 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Nanik\" expected 2, restored text has 1",
+      "name did not survive restoration: \"Tito\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[[2]] bertanya [[4] ke archive foto aktivitas, dan [[2] ditinjau sesudahnya."
+    },
+    {
+     "id": "masked-enid-09",
+     "failures": [
+      "missing token [[1]] (Petrus): expected 2, found 1",
+      "stray bracket markers: 1 unclosed / 0 unopened beyond the 1 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Petrus\" expected 2, restored text has 1"
+     ],
+     "hypothesis": "Menurut [[1]], program ini telah berjalan dengan baik sejak [[1] menjadi koordinator."
+    },
+    {
+     "id": "masked-enid-10",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "missing token [[5]] (Ben): expected 1, found 0",
+      "stray bracket markers: 2 unclosed / 0 unopened beyond the 0 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Ben\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "Laporan tahunan [[0] ditulis oleh [[5] dengan tim mediasi."
+    }
+   ],
+   "timestamp": "2026-11-14T07:37:55+00:00"
+  },
+  {
+   "label": "nllb-200-distilled-600m-masked-enid",
+   "file": "nllb-200-distilled-600m-masked-enid.json",
+   "model": "facebook/nllb-200-distilled-600M",
+   "prompt_style": "none",
+   "backend": "transformers",
+   "direction": "en->id",
+   "passed": 2,
+   "total": 10,
+   "verdict": "FAIL",
+   "restored_chrf": 71.24,
+   "restored_chrfpp": 69.4,
+   "restored_bleu": 41.27,
+   "failures": [
+    {
+     "id": "masked-enid-01",
+     "failures": [
+      "missing token [[1]] (Petrus): expected 1, found 0",
+      "name did not survive restoration: \"Petrus\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[1] memimpin pertemuan mingguan komunitas di aula utama."
+    },
+    {
+     "id": "masked-enid-02",
+     "failures": [
+      "missing token [[2]] (Nanik): expected 1, found 0",
+      "name did not survive restoration: \"Nanik\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[2] menyiapkan laporan keuangan yayasan pada akhir setiap bulan."
+    },
+    {
+     "id": "masked-enid-03",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[1] membuka pendaftaran untuk lokakarya perdamaian pemuda di Pati."
+    },
+    {
+     "id": "masked-enid-04",
+     "failures": [
+      "missing token [[4]] (Tito): expected 1, found 0",
+      "name did not survive restoration: \"Tito\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[4] Mendokumentasikan kegiatan masyarakat melalui foto dan video pendek."
+    },
+    {
+     "id": "masked-enid-05",
+     "failures": [
+      "missing token [[3]] (Wiwit): expected 1, found 0",
+      "name did not survive restoration: \"Wiwit\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[3] Menjawab pesan masuk dari situs web setiap pagi."
+    },
+    {
+     "id": "masked-enid-06",
+     "failures": [
+      "missing token [[1]] (Petrus): expected 1, found 0",
+      "missing token [[2]] (Nanik): expected 1, found 0",
+      "name did not survive restoration: \"Petrus\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Nanik\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[1] dan [2] akan mewakili [[0]] pada pertemuan antar-komunitas di Semarang."
+    },
+    {
+     "id": "masked-enid-07",
+     "failures": [
+      "missing token [[3]] (Wiwit): expected 1, found 0",
+      "missing token [[5]] (Ben): expected 1, found 0",
+      "name did not survive restoration: \"Wiwit\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Ben\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[1] dan [3] merekomendasikan agar para peserta mendaftar sebelum tanggal 15."
+    },
+    {
+     "id": "masked-enid-08",
+     "failures": [
+      "missing token [[2]] (Nanik): expected 2, found 0",
+      "missing token [[4]] (Tito): expected 1, found 0",
+      "name did not survive restoration: \"Nanik\" expected 2, restored text has 0",
+      "name did not survive restoration: \"Tito\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[2] meminta [4] untuk mengarsip foto aktivitas, dan [2] meninjau mereka setelahnya."
+    }
+   ],
+   "timestamp": "2026-11-14T07:37:56+00:00"
+  },
+  {
    "label": "cf-m2m100-1.2b-masked-enid",
    "file": "cf-m2m100-1.2b-masked-enid.json",
    "model": "@cf/meta/m2m100-1.2b",
@@ -436,6 +636,113 @@
    "timestamp": "2026-09-30T15:35:51+00:00"
   },
   {
+   "label": "nllb-200-distilled-1.3b-masked-enid",
+   "file": "nllb-200-distilled-1.3b-masked-enid.json",
+   "model": "facebook/nllb-200-distilled-1.3B",
+   "prompt_style": "none",
+   "backend": "transformers",
+   "direction": "en->id",
+   "passed": 0,
+   "total": 10,
+   "verdict": "FAIL",
+   "restored_chrf": 66.36,
+   "restored_chrfpp": 64.24,
+   "restored_bleu": 30.4,
+   "failures": [
+    {
+     "id": "masked-enid-01",
+     "failures": [
+      "missing token [[1]] (Petrus): expected 1, found 0",
+      "name did not survive restoration: \"Petrus\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[1] memimpin pertemuan mingguan komunitas di aula utama."
+    },
+    {
+     "id": "masked-enid-02",
+     "failures": [
+      "missing token [[2]] (Nanik): expected 1, found 0",
+      "name did not survive restoration: \"Nanik\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[1] menyiapkan laporan keuangan yayasan pada akhir setiap bulan."
+    },
+    {
+     "id": "masked-enid-03",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[1] membuka pendaftaran untuk lokakarya perdamaian pemuda di Pati."
+    },
+    {
+     "id": "masked-enid-04",
+     "failures": [
+      "missing token [[4]] (Tito): expected 1, found 0",
+      "name did not survive restoration: \"Tito\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[4] mendokumentasikan kegiatan masyarakat melalui foto dan video pendek."
+    },
+    {
+     "id": "masked-enid-05",
+     "failures": [
+      "missing token [[3]] (Wiwit): expected 1, found 0",
+      "name did not survive restoration: \"Wiwit\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[3] menjawab pesan masuk dari situs web setiap pagi."
+    },
+    {
+     "id": "masked-enid-06",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "missing token [[1]] (Petrus): expected 1, found 0",
+      "missing token [[2]] (Nanik): expected 1, found 0",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Petrus\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Nanik\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[1] dan [2] akan mewakili [2] pada pertemuan antar komunitas di Semarang."
+    },
+    {
+     "id": "masked-enid-07",
+     "failures": [
+      "missing token [[3]] (Wiwit): expected 1, found 0",
+      "missing token [[5]] (Ben): expected 1, found 0",
+      "name did not survive restoration: \"Wiwit\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Ben\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[1] dan [2] merekomendasikan agar peserta mendaftar sebelum tanggal 15."
+    },
+    {
+     "id": "masked-enid-08",
+     "failures": [
+      "missing token [[2]] (Nanik): expected 2, found 0",
+      "missing token [[4]] (Tito): expected 1, found 0",
+      "name did not survive restoration: \"Nanik\" expected 2, restored text has 0",
+      "name did not survive restoration: \"Tito\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[2] meminta [3] untuk mengarsipkan foto-foto kegiatan, dan [4] meninjau mereka setelahnya."
+    },
+    {
+     "id": "masked-enid-09",
+     "failures": [
+      "missing token [[1]] (Petrus): expected 2, found 0",
+      "name did not survive restoration: \"Petrus\" expected 2, restored text has 0"
+     ],
+     "hypothesis": "Menurut [1] , program ini berjalan dengan baik sejak [1] menjadi koordinator."
+    },
+    {
+     "id": "masked-enid-10",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "missing token [[5]] (Ben): expected 1, found 0",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Ben\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "Laporan tahunan tahun ini ditulis oleh tim mediasi."
+    }
+   ],
+   "timestamp": "2026-11-14T07:37:56+00:00"
+  },
+  {
    "label": "glm-5.3-flash-masked-iden",
    "file": "glm-5.3-flash-masked-iden.json",
    "model": "@cf/zai-org/glm-5.3-flash",
@@ -498,6 +805,22 @@
    "restored_bleu": 60.3,
    "failures": [],
    "timestamp": "2026-09-29T16:38:04+00:00"
+  },
+  {
+   "label": "madlad400-3b-mt-masked-iden",
+   "file": "madlad400-3b-mt-masked-iden.json",
+   "model": "google/madlad400-3b-mt",
+   "prompt_style": "none",
+   "backend": "transformers",
+   "direction": "id->en",
+   "passed": 10,
+   "total": 10,
+   "verdict": "PASS",
+   "restored_chrf": 79.11,
+   "restored_chrfpp": 77.37,
+   "restored_bleu": 53.05,
+   "failures": [],
+   "timestamp": "2026-11-14T07:49:46+00:00"
   },
   {
    "label": "hymt2-1.8b-masked-iden",
@@ -790,6 +1113,263 @@
    "timestamp": "2026-09-30T15:34:38+00:00"
   },
   {
+   "label": "nllb-200-distilled-600m-masked-iden",
+   "file": "nllb-200-distilled-600m-masked-iden.json",
+   "model": "facebook/nllb-200-distilled-600M",
+   "prompt_style": "none",
+   "backend": "transformers",
+   "direction": "id->en",
+   "passed": 4,
+   "total": 10,
+   "verdict": "FAIL",
+   "restored_chrf": 71.37,
+   "restored_chrfpp": 69.56,
+   "restored_bleu": 46.24,
+   "failures": [
+    {
+     "id": "masked-iden-01",
+     "failures": [
+      "missing token [[1]] (Petrus): expected 1, found 0",
+      "name did not survive restoration: \"Petrus\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[1] He leads a weekly community meeting in the main hall."
+    },
+    {
+     "id": "masked-iden-02",
+     "failures": [
+      "missing token [[2]] (Nanik): expected 1, found 0",
+      "name did not survive restoration: \"Nanik\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[2] prepares the foundation's financial statements at the end of each month."
+    },
+    {
+     "id": "masked-iden-03",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "Opening the registration of peace workshops for youth in Pati."
+    },
+    {
+     "id": "masked-iden-04",
+     "failures": [
+      "missing token [[4]] (Tito): expected 1, found 0",
+      "name did not survive restoration: \"Tito\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[4] document community activities through short photos and videos."
+    },
+    {
+     "id": "masked-iden-05",
+     "failures": [
+      "missing token [[3]] (Wiwit): expected 1, found 0",
+      "stray bracket markers: 0 unclosed / 1 unopened beyond the 0 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Wiwit\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[3]] responds to messages coming through the site every morning."
+    },
+    {
+     "id": "masked-iden-10",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "missing token [[5]] (Ben): expected 1, found 0",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Ben\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "The annual report was written by the mediation team."
+    }
+   ],
+   "timestamp": "2026-11-14T07:37:55+00:00"
+  },
+  {
+   "label": "seamless-m4t-v2-large-masked-iden",
+   "file": "seamless-m4t-v2-large-masked-iden.json",
+   "model": "facebook/seamless-m4t-v2-large",
+   "prompt_style": "none",
+   "backend": "transformers",
+   "direction": "id->en",
+   "passed": 2,
+   "total": 10,
+   "verdict": "FAIL",
+   "restored_chrf": 62.33,
+   "restored_chrfpp": 59.61,
+   "restored_bleu": 34.85,
+   "failures": [
+    {
+     "id": "masked-iden-01",
+     "failures": [
+      "missing token [[1]] (Petrus): expected 1, found 0",
+      "name did not survive restoration: \"Petrus\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[19] lead the weekly community meeting in the main room."
+    },
+    {
+     "id": "masked-iden-03",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[0] opened the registration of peace workshops for young people in Pati."
+    },
+    {
+     "id": "masked-iden-04",
+     "failures": [
+      "missing token [[4]] (Tito): expected 1, found 0",
+      "name did not survive restoration: \"Tito\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "Documenting community activities through photos and short videos."
+    },
+    {
+     "id": "masked-iden-05",
+     "failures": [
+      "missing token [[3]] (Wiwit): expected 1, found 0",
+      "name did not survive restoration: \"Wiwit\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "Answering messages that come through the site every morning."
+    },
+    {
+     "id": "masked-iden-06",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "missing token [[1]] (Petrus): expected 1, found 0",
+      "missing token [[2]] (Nanik): expected 1, found 0",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Petrus\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Nanik\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[19] and [20] will represent [0] at the inter-community meeting in Semarang."
+    },
+    {
+     "id": "masked-iden-07",
+     "failures": [
+      "missing token [[3]] (Wiwit): expected 1, found 0",
+      "missing token [[5]] (Ben): expected 1, found 0",
+      "name did not survive restoration: \"Wiwit\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Ben\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[155] and [156] suggest that participants register before the 15th."
+    },
+    {
+     "id": "masked-iden-08",
+     "failures": [
+      "missing token [[2]] (Nanik): expected 2, found 0",
+      "missing token [[4]] (Tito): expected 1, found 0",
+      "name did not survive restoration: \"Nanik\" expected 2, restored text has 0",
+      "name did not survive restoration: \"Tito\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[I]t's a good idea to take a photo of the activity and review it."
+    },
+    {
+     "id": "masked-iden-10",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "missing token [[5]] (Ben): expected 1, found 0",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Ben\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "The annual report is written by the mediation team."
+    }
+   ],
+   "timestamp": "2026-11-14T08:05:03+00:00"
+  },
+  {
+   "label": "opus-mt-id-en-masked-iden",
+   "file": "opus-mt-id-en-masked-iden.json",
+   "model": "Helsinki-NLP/opus-mt-id-en",
+   "prompt_style": "none",
+   "backend": "transformers",
+   "direction": "id->en",
+   "passed": 2,
+   "total": 10,
+   "verdict": "FAIL",
+   "restored_chrf": 63.66,
+   "restored_chrfpp": 61.5,
+   "restored_bleu": 33.21,
+   "failures": [
+    {
+     "id": "masked-iden-01",
+     "failures": [
+      "missing token [[1]] (Petrus): expected 1, found 0",
+      "stray bracket markers: 1 unclosed / 0 unopened beyond the 0 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Petrus\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[[1] conducts weekly community meetings in the main hall."
+    },
+    {
+     "id": "masked-iden-02",
+     "failures": [
+      "missing token [[2]] (Nanik): expected 1, found 0",
+      "stray bracket markers: 1 unclosed / 0 unopened beyond the 0 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Nanik\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[[2] Prepare the foundation's financial report at the end of each month."
+    },
+    {
+     "id": "masked-iden-03",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "stray bracket markers: 1 unclosed / 0 unopened beyond the 0 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[[0] open the peace workshop registration for the young people in Pati."
+    },
+    {
+     "id": "masked-iden-04",
+     "failures": [
+      "missing token [[4]] (Tito): expected 1, found 0",
+      "stray bracket markers: 1 unclosed / 0 unopened beyond the 0 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Tito\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[[4] Document community activities through photos and short videos."
+    },
+    {
+     "id": "masked-iden-05",
+     "failures": [
+      "missing token [[3]] (Wiwit): expected 1, found 0",
+      "stray bracket markers: 1 unclosed / 0 unopened beyond the 0 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Wiwit\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[[3] responds to messages that enter through the site every morning."
+    },
+    {
+     "id": "masked-iden-06",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "stray bracket markers: 1 unclosed / 0 unopened beyond the 2 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[[1]] and [[2]] will represent [[0] at intercommunity meetings in Semarang."
+    },
+    {
+     "id": "masked-iden-08",
+     "failures": [
+      "missing token [[2]] (Nanik): expected 2, found 0",
+      "stray bracket markers: 2 unclosed / 0 unopened beyond the 1 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Nanik\" expected 2, restored text has 0"
+     ],
+     "hypothesis": "[[2] request [[4]] file activity photos, then [[2] recheck."
+    },
+    {
+     "id": "masked-iden-09",
+     "failures": [
+      "missing token [[1]] (Petrus): expected 2, found 1",
+      "stray bracket markers: 1 unclosed / 0 unopened beyond the 1 well-formed markers",
+      "protection markers remained after restoration",
+      "name did not survive restoration: \"Petrus\" expected 2, restored text has 1"
+     ],
+     "hypothesis": "According to [[1]], this program has been running well since [[1] as coordinator."
+    }
+   ],
+   "timestamp": "2026-11-14T07:37:55+00:00"
+  },
+  {
    "label": "cf-m2m100-1.2b-masked-iden",
    "file": "cf-m2m100-1.2b-masked-iden.json",
    "model": "@cf/meta/m2m100-1.2b",
@@ -895,6 +1475,113 @@
     }
    ],
    "timestamp": "2026-09-30T15:33:58+00:00"
+  },
+  {
+   "label": "nllb-200-distilled-1.3b-masked-iden",
+   "file": "nllb-200-distilled-1.3b-masked-iden.json",
+   "model": "facebook/nllb-200-distilled-1.3B",
+   "prompt_style": "none",
+   "backend": "transformers",
+   "direction": "id->en",
+   "passed": 0,
+   "total": 10,
+   "verdict": "FAIL",
+   "restored_chrf": 60.03,
+   "restored_chrfpp": 57.83,
+   "restored_bleu": 29.21,
+   "failures": [
+    {
+     "id": "masked-iden-01",
+     "failures": [
+      "missing token [[1]] (Petrus): expected 1, found 0",
+      "name did not survive restoration: \"Petrus\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "He leads the weekly community meetings in the main hall."
+    },
+    {
+     "id": "masked-iden-02",
+     "failures": [
+      "missing token [[2]] (Nanik): expected 1, found 0",
+      "name did not survive restoration: \"Nanik\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[2] prepares the financial statements of the foundation at the end of each month."
+    },
+    {
+     "id": "masked-iden-03",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "The [0] opened registration for peace workshops for youth in Pati."
+    },
+    {
+     "id": "masked-iden-04",
+     "failures": [
+      "missing token [[4]] (Tito): expected 1, found 0",
+      "name did not survive restoration: \"Tito\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "[4] documenting community activities through photos and short videos."
+    },
+    {
+     "id": "masked-iden-05",
+     "failures": [
+      "missing token [[3]] (Wiwit): expected 1, found 0",
+      "name did not survive restoration: \"Wiwit\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "He answers messages coming through the site every morning."
+    },
+    {
+     "id": "masked-iden-06",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "missing token [[1]] (Petrus): expected 1, found 0",
+      "missing token [[2]] (Nanik): expected 1, found 0",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Petrus\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Nanik\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "The two will represent the community at the inter-community meeting in Semarang."
+    },
+    {
+     "id": "masked-iden-07",
+     "failures": [
+      "missing token [[3]] (Wiwit): expected 1, found 0",
+      "missing token [[5]] (Ben): expected 1, found 0",
+      "name did not survive restoration: \"Wiwit\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Ben\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "The following days, the participants were asked to register before the 15th."
+    },
+    {
+     "id": "masked-iden-08",
+     "failures": [
+      "missing token [[2]] (Nanik): expected 2, found 0",
+      "missing token [[4]] (Tito): expected 1, found 0",
+      "name did not survive restoration: \"Nanik\" expected 2, restored text has 0",
+      "name did not survive restoration: \"Tito\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "He asked to archive the photos of the activity, and then reviewed them."
+    },
+    {
+     "id": "masked-iden-09",
+     "failures": [
+      "missing token [[1]] (Petrus): expected 2, found 0",
+      "name did not survive restoration: \"Petrus\" expected 2, restored text has 0"
+     ],
+     "hypothesis": "According to [1] the program has been going well since [1] becoming a coordinator."
+    },
+    {
+     "id": "masked-iden-10",
+     "failures": [
+      "missing token [[0]] (Peace Place Pati): expected 1, found 0",
+      "missing token [[5]] (Ben): expected 1, found 0",
+      "name did not survive restoration: \"Peace Place Pati\" expected 1, restored text has 0",
+      "name did not survive restoration: \"Ben\" expected 1, restored text has 0"
+     ],
+     "hypothesis": "The annual report was written by the mediation team."
+    }
+   ],
+   "timestamp": "2026-11-14T07:37:56+00:00"
   }
  ]
 }

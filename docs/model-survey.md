@@ -19,7 +19,8 @@ and scored on this machine** — see
 | Everyday quality on a laptop / CPU only                                         | **TranslateGemma 4B** (`translategemma:4b`, 3.3 GB)                                                                                               | MetricX-24 en→id **2.63**, still better than Gemma 3 27B (2.72); no HF account needed through Ollama                                                                                                                                                                                                                                                                      |
 | Need Apache-2.0 (commercial-safe) or 33-language coverage                       | **Hy-MT2-1.8B** (Tencent, Q4_K_M ≈ 1.2 GB)                                                                                                        | Apache-2.0, explicit instruction following, runs on phones (1.25-bit quant = 440 MB)                                                                                                                                                                                                                                                                                      |
 | Tiny footprint, pure CPU, batch jobs, no LLM machinery                          | **quickmt** (185M, CC-BY-4.0) or **Argos Translate** / **OPUS-MT** (`opus-mt-id-en`/`-en-id`, Apache-2.0)                                         | CTranslate2, offline, sub-second per sentence; quickmt publishes NLLB-1.3B-class chrF at 185M params                                                                                                                                                                                                                                                                      |
-| Research-only / non-commercial is fine, want 200 languages                      | **NLLB-200** distilled 600M / 1.3B                                                                                                                | Strong classic NMT; ⚠️ **CC-BY-NC-4.0** — not for commercial use                                                                                                                                                                                                                                                                                                          |
+| Research-only / non-commercial is fine, want 200 languages                      | **NLLB-200** distilled 600M / 1.3B                                                                                                                | **Measured** 67.32 / 66.31 chrF (600M) and 68.81 / 67.18 (1.3B), id→en / en→id; ⚠️ **CC-BY-NC-4.0** — not for commercial use                                                                                                                                                                                                                                              |
+| Local weights, commercial-safe, must keep masked names                          | **MADLAD-400-3B** (`google/madlad400-3b-mt`, Apache-2.0)                                                                                          | Measured 68.69 id→en / 66.11 en→id; the only NMT model that passed **10/10 bracket survival both directions with no prompt**; 11.8 GB fp32 / 5.9 GB bf16, 1.6–1.9 s/segment on an M1 — batch/offline, not the 5-minute cron                                                                                                                                                |
 | Need register/glossary/format control in one pass (subtitles, legal, redaction) | **Hy-MT2-7B** or **TranslateGemma 12B** with instructions                                                                                         | Both follow translation instructions (keep terms untranslated, SRT format, style)                                                                                                                                                                                                                                                                                         |
 | Multiple local languages (Javanese, Sundanese) as well                          | **SEA-LION** (`Gemma-SEA-LION-v3-9B-IT`) or **Sahabat-AI** (`llama3-8b-cpt-sahabatai-v1`)                                                         | SEA-tuned LLMs, Indonesian + regional languages                                                                                                                                                                                                                                                                                                                           |
 | Deploying on Cloudflare Workers AI                                              | **m2m100-1.2b** — the only id⇄en translation model there                                                                                          | Measured chrF 66.90 id→en (above local 4B tier), but 71.49 en→id (well below); segment first (it drops multi-sentence input)                                                                                                                                                                                                                                              |
@@ -140,10 +141,41 @@ redaction/anonymisation).
 | `facebook/nllb-200-distilled-600M` (also 1.3B, 3.3B) | 600M–3.3B          | **CC-BY-NC-4.0** | 200 languages (`ind_Latn`/`eng_Latn`); best coverage incl. local languages; **non-commercial only** |
 | `facebook/m2m100_418M` / `_1.2B`                     | 418M–1.2B          | **MIT**          | Older, weaker than NLLB; commercial-friendly                                                        |
 | `google/madlad400-3b-mt` (also 7B/10B)               | 3B–10B             | **Apache-2.0**   | 400+ languages, target-language prefix tags (`<2id>`)                                               |
+| `facebook/seamless-m4t-v2-large`                     | 2.3B               | **CC-BY-NC-4.0** | Speech + text many-to-many; text `id⇄en` works; **non-commercial**; needs a 4.x transformers |
 
-These are 10–100× faster per sentence on CPU than an LLM-based translator and
-never "chat", but they cannot follow instructions and are more literal on
-idioms, register and entities. Use them for volume, not for polish.
+None of these "chats", but they cannot follow instructions and are more literal
+on idioms, register and entities. Speed is tiered, not uniform: the 74M OPUS
+pair ran 0.18–0.35 s/segment on this machine (12–24× faster than the 4B LLM
+tier), while the 2.3–3B NMT models ran 1.0–2.0 s/segment — only 2–4× faster
+than the 4B LLM tier and about level with Hy-MT2-1.8B. Use them for volume, not
+for polish.
+
+#### The Democratic AI translation roots (added to the candidate set 2026-11-14)
+
+The catalogue records eight translation roots. All eight are now in this
+survey's candidate set; six were run on the same `testset-v2` and scored with
+the same metrics, and the other two are blocked on model size (see the
+measurements section below).
+
+| model                                                | params | licence          | weights (download)          | status here                                                                        |
+| ---------------------------------------------------- | ------ | ---------------- | --------------------------- | ---------------------------------------------------------------------------------- |
+| [`facebook/nllb-200-distilled-600M`][nllb600]        | 600M   | **CC-BY-NC-4.0** | 2.4 GB fp32                 | **measured** — 67.32 id→en / 66.31 en→id                                            |
+| [`facebook/nllb-200-distilled-1.3B`][nllb13]         | 1.3B   | **CC-BY-NC-4.0** | 5.2 GB fp32                 | **measured** — 68.81 / 67.18                                                        |
+| [`facebook/nllb-200-3.3B`][nllb33]                   | 3.3B   | **CC-BY-NC-4.0** | 17.6 GB fp32 / 8.8 GB bf16  | **not measured** — 17.6 GB download and 8.8 GB bf16 exceed this 16 GB machine        |
+| [`facebook/seamless-m4t-v2-large`][seamless]         | 2.3B   | **CC-BY-NC-4.0** | 9.2 GB safetensors / 4.6 GB bf16 | **measured** — 68.22 / 67.97                                                  |
+| [`Helsinki-NLP/opus-mt-id-en`][opusid]               | 74M    | **Apache-2.0**   | 0.6 GB fp32                 | **measured** — 62.57 id→en                                                          |
+| [`Helsinki-NLP/opus-mt-en-id`][opusen]               | 74M    | **Apache-2.0**   | 0.6 GB fp32                 | **measured** — 61.15 en→id                                                          |
+| [`google/madlad400-3b-mt`][madlad3]                  | 3B     | **Apache-2.0**   | 11.8 GB fp32 / 5.9 GB bf16  | **measured** — 68.69 / 66.11; the only NMT model that passed token survival both ways |
+| [`google/madlad400-10b-mt`][madlad10]                | 10B    | **Apache-2.0**   | 42.9 GB fp32 / ~21 GB bf16  | **not measured** — 42.9 GB download; ~21 GB bf16 exceeds 16 GB RAM                  |
+
+[nllb600]: https://huggingface.co/facebook/nllb-200-distilled-600M
+[nllb13]: https://huggingface.co/facebook/nllb-200-distilled-1.3B
+[nllb33]: https://huggingface.co/facebook/nllb-200-3.3B
+[seamless]: https://huggingface.co/facebook/seamless-m4t-v2-large
+[opusid]: https://huggingface.co/Helsinki-NLP/opus-mt-id-en
+[opusen]: https://huggingface.co/Helsinki-NLP/opus-mt-en-id
+[madlad3]: https://huggingface.co/google/madlad400-3b-mt
+[madlad10]: https://huggingface.co/google/madlad400-10b-mt
 
 ### quickmt — 185M, CC-BY-4.0, the best tiny permissive pair (verified 2026-09-21)
 
@@ -925,6 +957,139 @@ understands the regional mix.
 **If you need to translate images, audio or subtitles:** TranslateGemma (text in
 images) + Whisper (audio → English) + Hy-MT2 (SRT/instruction-following cues).
 
+### The classic-NMT candidates, measured (2026-11-14)
+
+The eight catalogue roots above were added to the candidate set and the six
+that fit this machine were measured on the same balanced 78-segment `testset-v2` with
+the same metrics and direction split as every other row. The Deno harness cannot
+host a seq2seq model in-process, so a local Hugging Face `transformers` runtime
+translated each segment and wrote `{id, hypothesis, seconds}` JSONL; the harness
+scored it through its `--hypotheses` path (`--backend transformers`,
+`--prompt-style none`). That keeps the test set, metric formulas, run lock and
+results schema unchanged. Decoding is greedy, the model is warm before timing,
+and model load is excluded.
+
+**id → en (78 segments)**
+
+| model                            | runtime                    |      chrF |    chrF++ |      BLEU | s/segment |
+| -------------------------------- | -------------------------- | --------: | --------: | --------: | --------: |
+| NLLB-200-distilled-1.3B          | transformers, M1 MPS, fp32 | **68.81** | **67.10** | **45.14** |      2.01 |
+| MADLAD-400-3B-MT                 | transformers, M1 MPS, bf16 |     68.69 |     67.08 |     45.11 |      1.91 |
+| SeamlessM4T v2 large             | transformers, M1 MPS, bf16 |     68.22 |     66.68 | **45.72** |  **1.25** |
+| NLLB-200-distilled-600M          | transformers, M1 MPS, fp32 |     67.32 |     65.58 |     43.68 |      1.14 |
+| OPUS-MT `opus-mt-id-en` (74M)    | transformers, CPU, fp32    |     62.57 |     60.66 |     35.28 |  **0.35** |
+| _reference: deepseek-flash_      | _hosted, official API_     | _77.10_   | _75.75_   | _56.38_   |  _0.87_   |
+| _reference: Workers AI m2m100_   | _hosted_                   | _66.90_   | _65.12_   | _43.06_   |  _1.38_   |
+| _reference: TranslateGemma 4B_   | _Ollama, CPU_              | _64.87_   | _63.10_   | _38.79_   |  _4.36_   |
+
+**en → id (78 segments)**
+
+| model                            | runtime                    |      chrF |    chrF++ |      BLEU | s/segment |
+| -------------------------------- | -------------------------- | --------: | --------: | --------: | --------: |
+| SeamlessM4T v2 large             | transformers, M1 MPS, bf16 | **67.97** | **66.46** | **43.63** |  **1.03** |
+| NLLB-200-distilled-1.3B          | transformers, M1 MPS, fp32 |     67.18 |     65.70 |     41.45 |      1.48 |
+| NLLB-200-distilled-600M          | transformers, M1 MPS, fp32 |     66.31 |     64.78 |     40.29 |      0.83 |
+| MADLAD-400-3B-MT                 | transformers, M1 MPS, bf16 |     66.11 |     64.38 |     40.09 |      1.62 |
+| OPUS-MT `opus-mt-en-id` (74M)    | transformers, CPU, fp32    |     61.15 |     59.52 |     34.15 |      0.18 |
+| _reference: deepseek-flash_      | _hosted, official API_     | _74.42_   | _73.11_   | _53.05_   |  _0.74_   |
+| _reference: qwen3-235b-a22b-2507_ | _OpenRouter_              | _73.71_    | _72.38_    | _53.43_    |  _2.48_    |
+
+The v2 `en→id` rows for TranslateGemma, Hy-MT2 and m2m100 are not on disk —
+their only `en→id` runs are the archived 14-segment `testset-v1` rows, which this
+repo's rules forbid ranking against v2. Re-run those three on `testset-v2`
+before drawing a local-NMT-vs-local-LLM `en→id` conclusion.
+
+**Token survival (10 masked segments per direction, `prompt-style none`)**
+
+| model                          | id→en survived | en→id survived | verdict                                   |
+| ------------------------------ | -------------: | -------------: | ----------------------------------------- |
+| MADLAD-400-3B-MT               |       **10/10** |       **10/10** | **PASS both directions without a prompt** |
+| SeamlessM4T v2 large           |            2/10 |       **10/10** | direction-asymmetric                      |
+| NLLB-200-distilled-600M        |            4/10 |            2/10 | FAIL                                      |
+| NLLB-200-distilled-1.3B        |            0/10 |            0/10 | FAIL                                      |
+| OPUS-MT (`id-en` / `en-id`)    |            2/10 |            4/10 | FAIL                                      |
+
+Survival was designed as a strict mask-preservation test for chat models, with
+the `engine-preserve` instruction as the remedy. These NMT models have no
+instruction channel, so `none` is the only honest prompt: the table measures
+whether their tokenizer and decoder carry `[[n]]` markers unaided. MADLAD's
+SentencePiece vocabulary does; NLLB's and OPUS's mangle the brackets. That is a
+property of the model, not a benchmark artefact.
+
+Findings:
+
+- **The 2.3–3B NMT tier lands mid-field in both directions, not at the top of
+  either.** `id→en` 68.2–68.8 is 5–8 chrF behind the leading hosted rows
+  (73.7–77.1) but ahead of TranslateGemma 4B (64.87), Hy-MT2-1.8B (64.35),
+  Workers AI m2m100 (66.90) and command-a-plus (67.14) — roughly qwen-mt-flash
+  (69.95) minus 1. `en→id` 66.1–68.0 is 6–8 behind the leaders (73.7–74.4) and
+  level with the weaker hosted rows (glm-4.7-flash 67.11, solar-mini4 67.33,
+  qwen3-30b-fp8 67.84), ahead of nemotron-3.5-lightning (62.58). The direction
+  asymmetry is real but modest: Seamless is balanced (68.22 / 67.97), NLLB-1.3B
+  loses 1.6 en→id, MADLAD 2.6, and OPUS 1.4.
+- **None of them is a primary-class candidate.** Across the six measured
+  models the gap to deepseek-flash is 8.3–14.5 chrF `id→en` (77.10) and
+  6.4–13.3 `en→id` (74.42); the 3B models also run 1.0–2.0 s/segment against
+  the primary's 0.74–0.87.
+- **MADLAD-400-3B is the commercial-safe, token-safe local option.** It is the
+  only Apache-2.0 model measured here that passes 10/10 bracket survival in both
+  directions with no prompt, at 68.69/66.11 chrF. That makes it the fallback for
+  a local pipeline that must keep the mask contract and cannot use
+  CC-BY-NC weights — but 1.9 s/segment means a 300-segment entry takes ~9.5
+  minutes, outside the 5-minute cron budget, and it is 8.4 chrF behind the
+  primary id→en. Batch/offline use only.
+- **The 600M/1.3B trade-off is not worth the size.** NLLB-1.3B buys +1.5
+  chrF id→en and +0.9 en→id over the 600M for ~1.8× the latency. The 3.3B is
+  unmeasured here (17.6 GB of weights, 8.8 GB bf16, this machine has 16 GB); the
+  published FLORES-200 en→id table above shows a 2.4 BLEU gap from 600M to
+  1.3B, so 3.3B is unlikely to close an 8-chrF gap to the primary.
+- **OPUS-MT is the latency floor, not a quality contender.** 0.18–0.35
+  s/segment is 3–6× faster than the 3B tier, but it is 5–7 chrF behind it and
+  fails token survival; keep it for embedded/offline UI strings where the mask
+  layer is absent.
+- **Licences split the tier.** NLLB-200 and SeamlessM4T are **CC-BY-NC-4.0**
+  (non-commercial); OPUS-MT and MADLAD-400 are **Apache-2.0**. If the
+  deployment is commercial, only the latter two are eligible regardless of
+  score.
+
+#### Running these locally without polluting the boot volume
+
+The repo stays Deno-only, so the `transformers` runner is not committed. It
+writes `{id, hypothesis, seconds}` JSONL; the harness scores that file:
+
+```bash
+export HF_HOME=/Volumes/Scratchpad/Temp/huggingface
+export HF_HUB_CACHE=/Volumes/Scratchpad/Temp/huggingface/hub
+export TRANSFORMERS_CACHE=/Volumes/Scratchpad/Temp/transformers
+export TORCH_HOME=/Volumes/Scratchpad/Temp/torch
+export PIP_CACHE_DIR=/Volumes/Scratchpad/Temp/pip
+export TMPDIR=/Volumes/Scratchpad/Temp/tmp
+export UV_CACHE_DIR=/Volumes/Scratchpad/Temp/uv
+
+# NLLB / MADLAD / OPUS (MADLAD in bf16; NLLB in fp32):
+uv run --python 3.12 --with torch --with transformers --with sentencepiece \
+  /path/to/nmt_runner.py --family nllb --model facebook/nllb-200-distilled-600M \
+  --src id --tgt en --testset data/testset-v2.jsonl --out "$TMPDIR/nllb.jsonl" \
+  --device mps
+
+# MADLAD: same runtime, bf16; Seamless needs the 4.x transformers line plus tiktoken/protobuf:
+uv run --python 3.12 --with torch --with 'transformers==4.46.3' \
+  --with sentencepiece --with tiktoken --with protobuf \
+  /path/to/nmt_runner.py --family seamless --model facebook/seamless-m4t-v2-large \
+  --src id --tgt en --testset data/testset-v2.jsonl --out "$TMPDIR/seamless.jsonl" \
+  --device mps --dtype bfloat16
+
+deno run -A eval/deno/run_eval.ts --backend transformers \
+  --model facebook/nllb-200-distilled-600M --prompt-style none \
+  --src id --tgt en --hypotheses "$TMPDIR/nllb.jsonl" --name nllb-200-distilled-600m
+```
+
+Keep `HF_HOME` and the torch/pip caches on the scratch volume (this machine uses
+`/Volumes/Scratchpad/Temp`); the models total tens of gigabytes and only the
+JSONL needs to reach the repo. Run one model at a time (the harness's run lock
+covers scoring, not the external runtime) and regenerate the survival matrix
+with `deno run -A eval/deno/token_survival.ts` after masked runs.
+
 ## 9. Suggested next steps
 
 1. Replace `data/curated.jsonl` references with real references from your own
@@ -932,13 +1097,11 @@ images) + Whisper (audio → English) + Hy-MT2 (SRT/instruction-following cues).
    to re-rank the candidates for your use case.
 2. Run head-to-heads with `scripts/run-bench.sh` on that set; keep
    TranslateGemma 4B/12B and Hy-MT2 1.8B/7B.
-3. Benchmark the classic NMT tier now that CPU torch is installed:
-   `pip install transformers sentencepiece`, then e.g.
-   `python3 eval/run_eval.py --backend transformers --model Helsinki-NLP/opus-mt-id-en --family opus --prompt-style none --src id --tgt en --name opus-mt-id-en`
-   (the guard sizes opus-mt at ~1.5 GB — run with ~3.5 GB free, or pass
-   `--est-gb 0.8` on a tight box). Same for `quickmt` once `pip install quickmt`
-   (pulls CTranslate2) is in — it is the strongest permissive tiny-tier
-   candidate found so far.
+3. Extend the classic-NMT tier with the `--hypotheses` path (see the
+   measurements above): NLLB-200-3.3B (17.6 GB) and MADLAD-400-10B (42.9 GB)
+   still need a machine with ≥32 GB RAM, and `quickmt` (185M, CC-BY-4.0) — the
+   strongest permissive tiny-tier candidate found so far — is still unmeasured.
+   It loads through CTranslate2 and takes the same external-runtime treatment.
 4. Add a neural metric (COMET-22 or MetricX-24) if GPU time is available; chrF
    alone cannot tell you which of two fluent outputs is better.
 5. Build the glossary/do-not-translate layer and the number/date/currency

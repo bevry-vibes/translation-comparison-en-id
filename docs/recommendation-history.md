@@ -34,3 +34,14 @@ card no longer renders the log — this file is its home.
    that fits the cron budget at trivial cost; qwen3-235b demotes to cost pick;
    gemma-4-31b-it, glm-5 and kimi-k2.5 drop off the site entirely (no free-quota
    verification path).
+9. 2026-11-14: the eight translation roots the Democratic AI catalogue now
+   records joined the candidate set; six were measured on testset-v2 through the
+   harness's new `--hypotheses` path (NLLB-600M/1.3B, SeamlessM4T v2, both
+   OPUS-MT directions, MADLAD-400-3B). No ranking change: the 2.3-3B NMT tier
+   lands mid-field (68.2-68.8 chrF id->en, 66.1-68.0 en->id), 8.3-14.5 behind
+   deepseek-flash id->en, and the 3B models run 1.0-2.0 s/segment. Two findings
+   are worth keeping: MADLAD-400-3B is the only measured NMT model that passes
+   10/10 bracket survival in both directions with no prompt (Apache-2.0, but
+   batch/offline only — a 300-segment entry is ~9.5 minutes), and NLLB-3.3B /
+   MADLAD-400-10B remain unmeasured (17.6 GB / 42.9 GB weights against a 16 GB
+   machine).
