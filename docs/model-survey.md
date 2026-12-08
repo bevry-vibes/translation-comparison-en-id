@@ -137,6 +137,18 @@ The table is keyed to the catalogue's `task:translation` tag: general-purpose mu
 [madlad3]: https://huggingface.co/google/madlad400-3b-mt
 [madlad10]: https://huggingface.co/google/madlad400-10b-mt
 
+#### Hosted options for the oversized roots
+
+Cloudflare Workers AI cannot test these roots. Its Workers AI catalogue has exactly two Translation-tagged models: `@cf/meta/m2m100-1.2b` (already measured here) and `@cf/ai4bharat/indictrans2-en-indic-1B` (which silently returns Hindi for Indonesian). Workers AI does not accept arbitrary weights. Cloudflare AI Gateway can front a supported external provider, but it does not add model availability.
+
+| model | managed option | notes |
+| --- | --- | --- |
+| NLLB-200 3.3B | NLPCloud translation API; Azure AI Foundry model catalogue | NLPCloud serves NLLB 200 3.3B directly; Azure deploys it as a dedicated endpoint. |
+| MADLAD-400-10B | none found | Self-host on a GPU or a larger machine; Hugging Face Inference Providers does not list it. |
+| Hy-MT3-30B-A3B | Tencent TokenHub `hy-mt3-pro` | OpenAI-compatible endpoint `https://tokenhub.tencentmaas.com/v1`; $0.074/$0.295 per M tokens. The 7B and 1.8B map to `hy-mt3-plus` and `hy-mt3-lite`. |
+
+These are measurement routes, not deployment candidates: the project's free and local constraint still applies to production.
+
 ### quickmt — 185M, CC-BY-4.0, the best tiny permissive pair (verified 2026-09-21)
 
 `quickmt/quickmt-en-id` and `quickmt/quickmt-id-en` (both **CC-BY-4.0**, commercial OK) — a 185M transformer ("big", 8 encoder / 2 decoder layers) trained with eole and exported to **CTranslate2** + sentencepiece.
