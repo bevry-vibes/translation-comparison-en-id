@@ -45,3 +45,8 @@ card no longer renders the log — this file is its home.
    batch/offline only — a 300-segment entry is ~9.5 minutes), and NLLB-3.3B /
    MADLAD-400-10B remain unmeasured (17.6 GB / 42.9 GB weights against a 16 GB
    machine).
+10. 2026-12-08: the ninth translation root, Hy-MT3-30B-A3B (Apache-2.0, 102
+    languages including Indonesian), joined the candidate set. No ranking
+    change and no run: 30B-A3B is ~60 GB bf16 / ~18 GB Q4 against a 16 GB
+    machine. Its official 1.8B and 7B siblings are the practical local routes
+    and are the next local comparison.

@@ -8,7 +8,9 @@ harness scores the models.
 
 - 📊 **[docs/model-survey.md](docs/model-survey.md)** — the survey: candidates,
   licences, published quality, hardware sizing, runtimes, evaluation options and
-  the measured results from this repo.
+  the measured results from this repo. It now covers all nine translation roots
+  in the [Democratic AI](https://democratic-ai.bevry.me) catalogue, including
+  Hy-MT3-30B-A3B and its 1.8B/7B siblings.
 - 🇮🇩 **[docs/indonesian-notes.md](docs/indonesian-notes.md)** —
   linguistic/pipeline checklist (register, reduplication, `-nya`, numbers,
   entities, do-not-translate lists).

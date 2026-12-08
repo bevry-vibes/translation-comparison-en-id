@@ -131,6 +131,23 @@ redaction/anonymisation).
   redirects to its CDN. Download the GGUF with `curl -L` and register it with
   `ollama create` (see `scripts/pull-models.sh`).
 
+### Hy-MT3 — Tencent Hunyuan, released 17 November 2026
+
+The third generation of Tencent's translation family, in **1.8B, 7B, and
+30B-A3B (MoE)** sizes. Apache-2.0 and ungated, with coverage expanded from
+Hy-MT2's 38 languages to **102 languages**, Indonesian included. The catalogue
+records the 30B-A3B root; the 1.8B and 7B are official siblings with FP8 and
+GGUF builds, so they are the practical local routes here. The 30B-A3B is about
+60 GB in bf16 and about 18 GB at Q4, which does not fit this 16 GB machine. None
+of the three has been measured in this survey yet.
+
+- Repos: [`tencent/Hy-MT3-30B-A3B`](https://huggingface.co/tencent/Hy-MT3-30B-A3B),
+  [`-7B`](https://huggingface.co/tencent/Hy-MT3-7B),
+  [`-1.8B`](https://huggingface.co/tencent/Hy-MT3-1.8B), plus GGUF builds.
+- Licence: **Apache-2.0** — the same clean terms as Hy-MT2.
+- Evidence: the card states 102 languages and lists `id`; the 30B-A3B is
+  3B active.
+
 ### Classic NMT — small, fast, boring, offline
 
 | model                                                | params             | license          | notes                                                                                               |
@@ -150,15 +167,18 @@ tier), while the 2.3–3B NMT models ran 1.0–2.0 s/segment — only 2–4× fa
 than the 4B LLM tier and about level with Hy-MT2-1.8B. Use them for volume, not
 for polish.
 
-#### The Democratic AI translation roots (added to the candidate set 2026-11-14)
+#### The Democratic AI translation roots (eight added 2026-11-14; Hy-MT3 added 2026-12-08)
 
-The catalogue records eight translation roots. All eight are now in this
+The catalogue records nine translation roots. All nine are now in this
 survey's candidate set; six were run on the same `testset-v2` and scored with
-the same metrics, and the other two are blocked on model size (see the
-measurements section below).
+the same metrics, and the other three are blocked on model size (see the
+measurements section below). The table is keyed to the catalogue's
+`task:translation` tag: general-purpose multilingual LLMs stay in §2, and
+hosted gateway candidates stay in §4.
 
 | model                                                | params | licence          | weights (download)          | status here                                                                        |
 | ---------------------------------------------------- | ------ | ---------------- | --------------------------- | ---------------------------------------------------------------------------------- |
+| [`tencent/Hy-MT3-30B-A3B`][hymt3]                    | 30B (3B active) | **Apache-2.0** | ~60 GB bf16 / ~18 GB Q4     | **not measured** — 30B-A3B exceeds 16 GB; the official 1.8B/7B siblings are the local routes |
 | [`facebook/nllb-200-distilled-600M`][nllb600]        | 600M   | **CC-BY-NC-4.0** | 2.4 GB fp32                 | **measured** — 67.32 id→en / 66.31 en→id                                            |
 | [`facebook/nllb-200-distilled-1.3B`][nllb13]         | 1.3B   | **CC-BY-NC-4.0** | 5.2 GB fp32                 | **measured** — 68.81 / 67.18                                                        |
 | [`facebook/nllb-200-3.3B`][nllb33]                   | 3.3B   | **CC-BY-NC-4.0** | 17.6 GB fp32 / 8.8 GB bf16  | **not measured** — 17.6 GB download and 8.8 GB bf16 exceed this 16 GB machine        |
@@ -168,6 +188,7 @@ measurements section below).
 | [`google/madlad400-3b-mt`][madlad3]                  | 3B     | **Apache-2.0**   | 11.8 GB fp32 / 5.9 GB bf16  | **measured** — 68.69 / 66.11; the only NMT model that passed token survival both ways |
 | [`google/madlad400-10b-mt`][madlad10]                | 10B    | **Apache-2.0**   | 42.9 GB fp32 / ~21 GB bf16  | **not measured** — 42.9 GB download; ~21 GB bf16 exceeds 16 GB RAM                  |
 
+[hymt3]: https://huggingface.co/tencent/Hy-MT3-30B-A3B
 [nllb600]: https://huggingface.co/facebook/nllb-200-distilled-600M
 [nllb13]: https://huggingface.co/facebook/nllb-200-distilled-1.3B
 [nllb33]: https://huggingface.co/facebook/nllb-200-3.3B
@@ -959,9 +980,11 @@ images) + Whisper (audio → English) + Hy-MT2 (SRT/instruction-following cues).
 
 ### The classic-NMT candidates, measured (2026-11-14)
 
-The eight catalogue roots above were added to the candidate set and the six
+The eight classic-NMT roots above were added to the candidate set and the six
 that fit this machine were measured on the same balanced 78-segment `testset-v2` with
-the same metrics and direction split as every other row. The Deno harness cannot
+the same metrics and direction split as every other row. Hy-MT3 is the ninth
+root, but it is a 30B-A3B LLM translator rather than a classic NMT model and it
+is not measured here. The Deno harness cannot
 host a seq2seq model in-process, so a local Hugging Face `transformers` runtime
 translated each segment and wrote `{id, hypothesis, seconds}` JSONL; the harness
 scored it through its `--hypotheses` path (`--backend transformers`,
