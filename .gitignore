@@ -1,4 +1,4 @@
-# 2026 December 3
+# 2026 December 22
 # https://github.com/bevry/base
 
 # System Files
@@ -9,6 +9,7 @@
 **/*.log
 **/*.cpuprofile
 **/*.heapsnapshot
+.temp/
 
 # Editor Files
 .c9/
@@ -25,14 +26,25 @@
 
 # Private Files
 .env
+.dev.vars
 .idea
 .cake_task_cache
 
 # Build Caches
 build/
+dist/
 bower_components/
 node_modules/
 .next/
+.wrangler/
+target/
+.build/
+.swiftpm/
+DerivedData/
+
+# Python Caches
+__pycache__/
+*.pyc
 
 # Agent State
 .crush/
@@ -68,9 +80,6 @@ data/*.zip
 # this project: reflow staging (bevry-vibes/reflow)
 .temp-reflow/
 
-# this project: benchmark-results site (site/); build with `deno task build` in site/
-site/dist/
-
 # this project: docs/ is source content here, not generated output
 !docs/
 !docs/**
@@ -81,4 +90,3 @@ site/public/data/
 
 # this project: sweep progress markers
 .refresh-started-*
-site/.wrangler/
